@@ -8,6 +8,11 @@ export function marketStreet(x: number, z: number): boolean {
     (x >= -1397 && x <= -1139 && Math.abs(z + 1284) <= 18);        // Baldwin
 }
 
+/** Filter at placement, after the city's seeded choices. Retain leaves,
+ * touched-up paint, rain streaks, fading and the normal age of the pavement. */
+export const marketClutter = (id: string): boolean =>
+  id !== 'lit_leaf' && /^(lit|tag|throw|sign|rest)_/.test(id);
+
 /** The broad paved apron near Oxford generated a row of seven perpendicular
  * spaces when its buildings were only backdrop. Their back ends pass through
  * the new front wall. Only the old apron and its corresponding stripes go. */

@@ -26,7 +26,7 @@ import type { RoadSignsFile } from '../src/world/roadsigns-types.ts';
 import { rowRoof } from '../src/world/rowroofs.ts';
 import { clearTables } from '../src/shared/own-ground.ts';
 import { unpackYards } from '../src/world/yards.ts';
-import { clearOxfordSpaces, marketStreet } from '../src/shared/market-area.ts';
+import { clearOxfordSpaces, marketClutter, marketStreet } from '../src/shared/market-area.ts';
 import { LANDING, RISER, TREAD, frontOf, shopDoor, shopType, SHOP_TYPES } from '../src/shared/shops.ts';
 import type { ExtrasFile } from '../src/world/extras-types.ts';
 import type { HomesFile } from '../src/world/homes-types.ts';
@@ -128,10 +128,16 @@ test('facade geometry is finite at all three distances with no invalid indices',
   expect(counts[1]!).toBeGreaterThan(counts[2]!);
 });
 
-test('street paintings are present and stale residential porches are gone', async () => {
+test('local street cleaning retains leaves and art, and stale residential porches are gone', async () => {
   const extras: ExtrasFile = await data('extras'), homes: HomesFile = await data('homes');
   expect(marketStreet(0, 0)).toBeFalse();
   expect(marketStreet(-1320, -1100)).toBeFalse();
+  for (const name of ['lit_leaf', 'market_heron', 'market_name', 'rain', 'wear']) expect(marketClutter(name)).toBeFalse();
+  for (const name of ['lit_bag', 'tag_pink', 'throw_blue']) expect(marketClutter(name)).toBeTrue();
+  for (const key of ['bags_a', 'bags_b', 'bags_c', 'cardboard']) {
+    expect(extras.things[key]!.length).toBeGreaterThan(0);
+    expect(extras.things[key]!.some(([x, , z]) => marketStreet(x!, z!))).toBeFalse();
+  }
   for (const k of ['veranda_brick_l', 'veranda_brick_r']) {
     expect(homes.models[k]!.some(([x, , z]) => Math.abs(x! + 1374.4) < .4 && Math.abs(z! + 1126) < 5.2)).toBeFalse();
   }

@@ -72,11 +72,12 @@ for (const f of fronts) {
 // Remove only duplicate awnings and obstacles in the measured openings.
 // Keep fresh produce, clothing, planters, permanent bins and commissioned art.
 for (const [name, rows] of Object.entries(extras.things)) {
-  const awning = /^mk_awning/.test(name);
+  const waste = /^(bags_[abc]|cardboard)$/.test(name), awning = /^mk_awning/.test(name);
   const display = /^(mk_(greens|tropic|flowers|rail|table|sacks|fish|cartons|dresses|jackets|hivis|tees)|fruit_stand|clothes_rack)$/.test(name);
-  if (!awning && !display) continue;
+  if (!waste && !awning && !display) continue;
   extras.things[name] = rows.filter(([x, , z]) => {
     if (!marketStreet(x!, z!)) return true;
+    if (waste) return false;
     for (const f of fronts) {
       if (awning && f.contains(x!, z!, -.12, .29)) return false;
       if (display && f.contains(x!, z!, -.04, 1.6)) {

@@ -1,4 +1,6 @@
 /** Records of what src/world/grime.ts draws: one flat picture on a wall or on the ground each. No engine in here, the worker and the tests use it too. */
+import { DOWNTOWN } from '../shared/sheets.ts';
+import { marketStreet, marketClutter } from '../shared/market-area.ts';
 import { GRIME } from './grime-page.ts';
 
 /** What covers what where pictures overlap: stains and base coats, then paint, then what came last. */
@@ -25,6 +27,7 @@ export class Marks {
 
   /** x, y, z is the middle of the picture, `yaw` where it looks. */
   add(pic: string, x: number, y: number, z: number, yaw: number, w: number, h: number, ink: Ink, o: How = {}): void {
+    if (DOWNTOWN && marketStreet(x, z) && marketClutter(pic)) return;
     const p = NUMBER.get(pic); if (p === undefined) throw new Error(`grime.webp has no picture ${pic}`);
     if ((this.n + 1) * WORDS > this.f.length) { const g = new Float32Array(Math.max(4096, this.n * 2) * WORDS); g.set(this.f); this.f = g; this.u = new Uint32Array(g.buffer); }
     const k = this.n++ * WORDS, turn = Math.round((yaw / (Math.PI * 2)) * 65536) & 0xffff, roll = Math.max(0, Math.min(255, Math.round((o.roll ?? 0) / 0.004) + 128)); this.f.set([x, y, z, w, h], k);
