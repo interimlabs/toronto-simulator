@@ -1,6 +1,7 @@
 /** Augusta Avenue. Drawing numbers refer to the 2026 photo register. */
 import { FacadeStyle, type BuildingsFile } from '../../src/shared/city-types.ts';
 import type { Survey, Front } from './market-front.ts';
+import { filmFronts } from './market-film.ts';
 import { label, type Art } from '../signs/market-art.ts';
 
 const white = '#f2efe6', black = '#1d1d20', gold = '#dfc685', red = '#a62421';
@@ -9,7 +10,6 @@ const kitchen: Art = { paper: '#f2eff0', lines: [
   ['KITCHEN', 'heavy', '#b01762', .389, .339, .746, .409],
   ['T A S T E   T H E   T R E N D .    L O V E   T H E   F L A V O U R', 'serif', '#302732', .663, .11, .5, .75]
 ] };
-const film: Art = { paper: '#181715', motif: 'reel', accent: '#bcac75', lines: [['FILM CAFE', 'sans', gold, .632, .379, .636, .637]] };
 
 // K24. Thin black pickets on a wood frame, with the handrail and three
 // posts facing the street. Both terraces stop short of the door on the right.
@@ -45,7 +45,7 @@ function kitchenEaves(s: Front, words: string[], w = s.w, along = 0) {
   });
 }
 
-export function augusta(m: Survey) {
+export function augusta(m: Survey, city: BuildingsFile) {
   // 279 and 277 are paired counters on the same tan-brick wall. The
   // red-brick Koi address, 281, lies just beyond its north end (see below).
   {
@@ -195,32 +195,7 @@ export function augusta(m: Survey) {
     ], [0, .638]);
     s.awning('#292a2a', 3.44, .407, 1.23, { width: 3.98, along: -4.899, valance: .193 });
   }
-  {
-    const s = m.at('01 06 09', -1389, -1356.7, 'Eative Film Cafe');
-    s.glass('#637142', { base: '#80a557', sill: .792, pane: 1.669 });
-    s.slab('charcoal', 3.588, 1.184, s.w + .297);
-    s.awning('#242325', 3.37, .46, 1.133, { valance: .243, text: label('none', 'F I L M    C A F E', 'sans', gold), textWidth: 3.687 });
-    s.panel(film, 'black', 4.353, 1.215, 4.27, 2.839, .019, .173, 1);
-  }
-  {
-    const s = m.fill('01 09', 'w414728050', -1390.2, -1363.3, ['Eative Film Cafe', 'cafe', 'cafe']);
-    s.glass('#87ac4a', { base: '#7d9e44', sill: .748, pane: .835 });
-    s.panel(film, 'black', 4.492, 1.269, s.w + .196, 0, .024, .168, 1);
-    s.slab('charcoal', 3.441, .924, s.w + .267);
-    s.awning('#211e1b', 3.478, .233, .852, { valance: .19, width: s.w + .355 });
-  }
-  {
-    const s = m.fill('06 09', 'w414728044', -1389.2, -1347.5, ['Daniel Safety Workwear', 'fashion', 'streetwear']);
-    s.glass('#292720', { base: '#32302a', pane: 1.218, sill: .31, door: [.534, 1.171] });
-    const sign: Art = { paper: '#c1a457', motif: 'boots', accent: '#987237', lines: [
-      ['DANIEL SAFETY WORKWEAR Ltd.', 'condensed', '#292523', .745, .263, .5, .215],
-      ['226 Augusta Ave. Toronto', 'bold', '#473223', .466, .135, .5, .494],
-      ['Tel  (416) 593-9659', 'serif', '#453126', .376, .138, .5, .711],
-      ['Fax  (416) 593-9341', 'serif', '#453126', .376, .138, .5, .891],
-    ] };
-    s.panel(sign, 'bronze', 4.176, 1.493, 5.578, .117, .057, .158, 1);
-    s.awning('#2e2d28', 3.624, .684, 1.65, { valance: .19, width: s.w + .254 });
-  }
+  filmFronts(m, city);
   {
     const s = m.at('23 S3', -1390.4, -1246.4, 'Carlos House of Spice');
     s.glass('#402e25', { base: '#6d261f', sill: .631, pane: 1.49 });

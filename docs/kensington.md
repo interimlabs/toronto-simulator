@@ -75,6 +75,12 @@ K02 and K09 show the white diagonal board in front of a **single** roof with its
 
 The 2026 City group `G50H_SOUTH_1/36950` includes surfaces at 3.71, 7.45, 9.65 and 10.40 m above grade. The [height register](kensington-heights.csv) records the 3.71 m base at the shop. The first three Augusta transects also read 3.71 m. At 5.6 and 9.3 m they return 7.45 m. Using the grouped setback literally hid both sashes behind the shop sign, unlike the two 2026 views. For the visible house the approximate inset is 1 m on Augusta and 1.25 m on Nassau. The simulator uses the 7.45 m value as a roof parameter, placing the eaves at about 6.53 m and the ridge at about 8.22 m. Both the pitched section and the inner connection need field verification. The two higher parapets use the 9.65 and 10.40 m levels. Neither field-of-view matching nor model-to-model agreement measures survey error.
 
+### Film Cafe and the curb at 226 Augusta
+
+On the west side, K06 and K09 show the glass service window, black sloping eaves, projecting reel, green slats, yellow parasols, planters and neighbouring workwear display. The [west corner generator](../tools/data/market-film.ts) separates the low shop additions from the white gable behind. It puts the sign at the bevel. The two eaves start at about 3.1 m, with slopes reaching the 4.61 m level of group `G50H_SOUTH_1/36954`. The number of upper sashes beyond the one clearly shown, the four seats, the tiny menu graphics and the support framing are estimates.
+
+The model leaves only about 1.43 m between the cafe frontage and the curb. The summer patio uses the parking strip. Three of the game's deck sections provide a 5.7 × 2.1 m floor, with an additional 0.61 m at each end for a planted block. The long side follows the road polygon. The terrace has its own walking exclusion and parking reservations. The tables, umbrellas and screen panels follow the game's patio season and rain behaviour. Tests check the corners against the road polygon, lane paths and crosswalk endpoints. The placement tests apply to the simulation. Check the real curb, drainage and clear travel widths on site.
+
 ### Street sections
 
 The [street register](kensington-streets.csv) measures the **simulator's existing geometry**. For each front, [the section tool](../tools/data/market-sections.ts) casts a ray from the wall centre along its outward normal. It locates the first matching street centreline and intersects the road polygon on either side, including the holes enclosing city blocks. It stores the wall-to-kerb distance, full road cut and nominal width on the road graph. The first distance includes private setbacks, patios, planting, steps and street furniture. It does not measure clear walking width. An oblique section is longer than the perpendicular road width.
@@ -113,7 +119,7 @@ To compare cameras, use [kensington-views.ts](../tools/kensington-views.ts) with
 # In another terminal with the dev server running
 bun tools/kensington-views.ts --port 3000 --out /tmp/market-views --walk corner corner-west butcher butterfly-42 garden-car
 # Approximate reference angles, e.g. the view of the two faces of K13.
-bun tools/kensington-views.ts --out /tmp/market-study --w 1440 --h 960 --across 60.74 k13 k02 k09 k24 k40
+bun tools/kensington-views.ts --out /tmp/market-study --w 1440 --h 960 --across 60.74 k13 k02 k06 k09 film-doors k24 k40
 ```
 
 The walk check verifies the starting mode, weather, clock and position, tests all the listed ground positions for standing clearance and exercises the player collision system from the sidewalk to the cheese counter and back. The optional `--across` value gives a horizontal field of view in degrees for that capture session. It leaves the game defaults alone. Camera angles labelled with a photo ID estimate the viewpoint and may differ in height, lens, season and lighting. Matched cameras use the same world pose and hour. People, parked vehicles and shadows can vary. Compare the fixed features at the same distance. Test oblique views as well as frontal shots to catch floating signs and slivers of old walls.

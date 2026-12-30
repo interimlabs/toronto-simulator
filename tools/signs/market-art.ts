@@ -21,7 +21,7 @@ const fonts = {
 } as const;
 type Font = keyof typeof fonts;
 export type Letter = [label: string, font: Font, ink: string, width?: number, height?: number, x?: number, y?: number];
-export type Layout = 'wood' | 'reel' | 'eye' | 'bun' | 'radial' | 'check' | 'stripes' | 'scallop' | 'heart' | 'peppers' | 'border' | 'arch' | 'bands' | 'film' | 'diamonds' | 'sun' | 'dot' | 'rule' | 'duo' | 'bulbs' | 'triangles' | 'stars' | 'ribbed' | 'curtain' | 'scissors' | 'fire' | 'taco' | 'splash' | 'leaf' | 'fried' | 'boots' | 'swirl' | 'arcade' | 'horse' | 'butterflies' | 'beads' | 'creeper' | 'peak' | 'facets' | 'garden' | 'shutter' | 'top' | 'lattice' | 'pennants';
+export type Layout = 'wood' | 'counter' | 'reel' | 'eye' | 'bun' | 'radial' | 'check' | 'stripes' | 'scallop' | 'heart' | 'peppers' | 'border' | 'arch' | 'bands' | 'film' | 'diamonds' | 'sun' | 'dot' | 'rule' | 'duo' | 'bulbs' | 'triangles' | 'stars' | 'ribbed' | 'curtain' | 'scissors' | 'fire' | 'taco' | 'splash' | 'leaf' | 'fried' | 'boots' | 'swirl' | 'arcade' | 'horse' | 'butterflies' | 'beads' | 'creeper' | 'peak' | 'facets' | 'garden' | 'shutter' | 'top' | 'lattice' | 'pennants';
 export interface Art {
   paper: string;
   lines?: Letter[];
@@ -240,6 +240,26 @@ async function svg(a: Art, w: number, h: number): Promise<Buffer> {
         } else {
           box(x, 0, 2, h, '#332e2b46');
           box(x + 2, 0, 2, h, '#fff5de5c');
+        }
+      }
+      break;
+    }
+    case 'counter': {
+      // K09. Price lists and cup drawings, without guessing small print.
+      const pale = h > w, ink = pale ? '#362824' : '#eee4c7';
+      const groups = pale ? 1 : 4, cell = w / groups;
+      for (let i = 0; i < groups; ++i) {
+        const x = i * cell + cell * .086;
+        if (i) box(i * cell, 0, w * .008, h, '#0d1514');
+        box(x, h * .106, cell * .592, h * .056, pale ? '#963326' : '#e4b56d');
+        for (let j = 0; j < 7; j++)
+          box(x, h * (.237 + .084 * j), cell * (.163 + .17 * r(4 * i + j)), h * .022, ink);
+        for (let j = 0; j < 2; j++) {
+          const u = x + cell * (.427 + .182 * j), y = h * (.42 - .071 * j);
+          const c = ['#e3bd75', '#9bcdb6', '#c46757', '#d4b6ce'][(i + j) % 4]!;
+          path(`M${u},${y}h${cell * .162}l${-.026 * cell},${h * .317}h${-.104 * cell}Z`, c);
+          box(u - .012 * cell, y - .051 * h, cell * .185, .051 * h, ink);
+          box(u + .087 * cell, y - .139 * h, cell * .022, .1 * h, c);
         }
       }
       break;

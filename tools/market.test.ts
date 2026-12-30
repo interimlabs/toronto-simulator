@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
 import { resolve } from 'node:path';
+import { layRoads } from '../src/sim/prebuilt.ts';
+import { F } from '../src/sim/lanes.ts';
+import { PATIO_PROPS } from '../src/models/props/patio.ts';
+import { filmDeck } from './data/market-film.ts';
 import { Kit } from '../src/models/props/kit.ts';
 import { mk_boxwood, mk_denim, mk_garden_car, mk_market_letters, mk_linen, mk_pavement, mk_spiral, mk_windowbox } from '../src/models/props/market.ts';
 import type { PatiosFile } from '../src/shared/patios-types.ts';
@@ -209,7 +213,7 @@ test('the patio moves with Handlebar and the two ends of the Garden Car stay cle
 });
 
 test('display rails, planting and painted landmarks have finite meshes at all distances', () => {
-  for (const obj of [mk_garden_car, mk_market_letters, mk_spiral, mk_pavement, mk_boxwood, mk_windowbox, mk_linen, mk_denim]) {
+  for (const obj of [mk_garden_car, mk_market_letters, mk_spiral, mk_pavement, mk_boxwood, mk_windowbox, mk_linen, mk_denim, PATIO_PROPS.film_panel!, PATIO_PROPS.film_block!]) {
     for (const level of [0, 1, 2] as const) {
       const k = new Kit(level);
       obj.build(k);
@@ -386,5 +390,65 @@ test('the corner at Nassau has a pitched house over a lower store and a taller f
   for (const p of attached) {
     expect(p[4]! / 100).toBe(base.y1);
     expect(Math.abs(p[5]! / 100 - roof.eave)).toBeLessThan(.016);
+  }
+});
+
+test('the Film Cafe curb patio has working service, planted ends and a rain configuration', async () => {
+  const p: PatiosFile = await data('patios');
+  const match = p.places.filter(q => q.name === 'Eative Film Cafe');
+  expect(match).toHaveLength(1);
+  const cafe = match[0]!;
+  const here = (x: number, z: number) => Math.hypot(cafe.x - x, cafe.z - z) < 4.01;
+  const placed = (s: number[][] | undefined) => s!.filter(r => here(r[0]!, r[2]!));
+  expect(placed(p.things.film_panel)).toHaveLength(6);
+  expect(placed(p.things.film_block)).toHaveLength(2);
+  expect(placed(p.things.deck)).toHaveLength(3);
+  expect(placed(p.open.um_yellow)).toHaveLength(2);
+  expect(placed(p.shut.um_shut)).toHaveLength(2);
+  expect(placed(p.open.two)).toEqual(placed(p.shut.two_shut));
+  const seated = p.seats.filter(q => here(q.x, q.z));
+  expect(seated).toHaveLength(cafe.seats);
+  for (const [x, , z] of placed(p.open.two)) {
+    const pair = seated.filter(q => Math.hypot(q.x - x!, q.z - z!) < .64);
+    expect(pair).toHaveLength(2);
+    expect(pair[0]!.band).toEqual(pair[1]!.band);
+  }
+  const before = JSON.stringify(p);
+  filmDeck(p);
+  expect(JSON.stringify(p) === before).toBeTrue();
+});
+
+test('the cafe deck and end planters stay on the parking side of the kerb and outside through lanes', async () => {
+  const p: PatiosFile = await data('patios'), streets: StreetsFile = await data('streets');
+  const shop = city.shops.find(q => q.name === 'Eative Film Cafe' && q.e === 3)!;
+  const f = frontOf(city.buildings[shop.b]!, shop);
+  const { x, z } = p.places.find(q => q.name === shop.name)!;
+  const mask = p.solid.find(r => Math.abs(r[0]! - x) < 1.12 && Math.abs(r[1]! - z) < 3.5)!;
+  const [ax, az, bx, bz, cx, cz, dx, dz] = mask as [number, number, number, number, number, number, number, number];
+  for (const [u, v] of [[ax, az], [bx, bz]] as const) {
+    const s = streetSection({ x: f.x, z: v, nx: 1, nz: 0, tx: 0, tz: -1 }, streets.edges, streets.road);
+    expect(s.name).toBe('Augusta Avenue');
+    expect(Math.abs(f.x + s.near! - u)).toBeLessThan(.012);
+    expect(u - f.door.x).toBeGreaterThan(1.35);
+  }
+  for (const [a, b] of [[ax, az], [bx, bz], [cx, cz], [dx, dz]] as const)
+    expect(p.decks.some(([u, v, r]) => Math.hypot(a - u, b - v) < r)).toBeTrue();
+  // Use the same clearances as the street furniture generator. Test the
+  // whole rectangle, including the planters, against the actual lane paths.
+  const net = layRoads(streets).net;
+  let nearest = Infinity;
+  for (let e = 0; e < net.nLanes; ++e) if (!(net.flag[e]! & F.Elevated)) {
+    for (let i = net.p0[e]!; i < net.p0[e]! + net.pn[e]!; ++i) {
+      const px = net.X[i]!, pz = net.Z[i]!;
+      if (Math.abs(px - x) > 9 || Math.abs(pz - z) > 12) continue;
+      const gap = Math.hypot(Math.max(bx - px, 0, px - dx), Math.max(az - pz, 0, pz - cz));
+      nearest = Math.min(nearest, gap - (net.flag[e]! & F.Bike ? .9 : 1.2));
+    }
+  }
+  expect(Number.isFinite(nearest) && nearest > 0).toBeTrue();
+  for (const c of net.crossings) for (const k of [c.k0, c.k1]) {
+    const px = c.ax + c.dx * k, pz = c.az + c.dz * k;
+    if (Math.hypot(px - x, pz - z) < 16)
+      expect(Math.hypot(Math.max(bx - px, 0, px - dx), Math.max(az - pz, 0, pz - cz))).toBeGreaterThan(8);
   }
 });

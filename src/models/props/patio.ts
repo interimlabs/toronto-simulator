@@ -9,6 +9,7 @@ import { Kit, type PropSpec } from './kit.ts';
 import { patio_box, patio_heater, patio_rail } from './kerbside.ts';
 import { text } from './lettering.ts';
 import { P } from './mats.ts';
+import { mk_block } from './market.ts';
 import { SHADE_PROPS } from './patio-shades.ts';
 import { bistroChair, parasol } from './vendors.ts';
 import { picnic_table } from './waterfront.ts';
@@ -110,9 +111,31 @@ export const PATIO_SETS: Record<string, readonly { look: string; x: number; z: n
   two: [{ look: 'two', ...CENTRE }, ...round([[CHAIR, 0], [-CHAIR, 0]])], four: [{ look: 'four', ...CENTRE }, ...round([[CHAIR, 0], [-CHAIR, 0], [0, CHAIR], [0, -CHAIR]])], high: [{ look: 'high', ...CENTRE }, { look: 'stool', x: STOOL, z: 0, yaw: 0 }, { look: 'stool', x: -STOOL, z: 0, yaw: 0 }],
 };
 
+// Summer screens outside Film Cafe. Four horizontal boards between
+// metal frames, with a small diamond mesh above them (K06).
+const filmGreen = defineMaterial('patio.film.green', { color: [.114, .306, .184], rough: .77, tex: 'wood_planks', texSize: 1.612 });
+const filmPanel = spec(k => {
+  k.mat(P.charcoal);
+  for (const t of [-1, 1]) {
+    k.slab(t * .674, 0, 1.012, 0, .045, .063, .004);
+    if (k.near) k.slab(t * .674, 0, .034, 0, .07, .154, .004);
+  }
+  for (const y of [.082, .851, 1.027]) k.slab(0, y - .021, y + .021, 0, 1.396, .069, .004);
+  if (k.near) for (let j = -7; j <= 7; ++j) {
+    const x = j * .081;
+    for (const side of [-1, 1]) k.tube([[x - side * .064, .871, 0], [x + side * .064, 1.006, 0]], .004, 4);
+  }
+  k.mat(filmGreen);
+  for (let j = 0; j < 4; ++j) {
+    const y = .127 + j * .177;
+    k.slab(0, y, y + .149, 0, 1.307, .039, k.near ? .004 : 0);
+  }
+}, 0, [12, 42], 164);
+
 /** Models by the name they have in patios.json. */
 export const PATIO_PROPS: Record<string, PropSpec> = {
   two, four, high, two_shut: stacked(2, true), four_shut: stacked(4, false), high_shut: stacked(0, true),
   um_cream: umbrella(P.clothCream), um_navy: umbrella(P.clothNavy), um_red: umbrella(P.clothRed), um_yellow: umbrella(P.clothYellow), um_shut: furled,
+  film_panel: filmPanel, film_block: mk_block,
   deck, planter, tub, post, menu, bar, rail: patio_rail, box: patio_box, heater: patio_heater, picnic: picnic_table, picnic_laid: picnicLaid, ...SHADE_PROPS,
 };

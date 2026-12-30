@@ -15,6 +15,7 @@ import { Part, shopStamp, type SignsFile } from '../../src/world/signs.ts';
 import { lower } from './kensington.ts';
 import { Survey } from './market-front.ts';
 import { nassau } from './market-nassau.ts';
+import { filmDeck } from './market-film.ts';
 import { junction } from './market-junction.ts';
 import { eastAugusta } from './market-east.ts';
 import { vintage } from './market-vintage.ts';
@@ -37,7 +38,7 @@ cornerSigns(streets, names, extras);
 const survey = new Survey(city, signs);
 assembleCorner(survey, city);
 baldwin(survey);
-augusta(survey);
+augusta(survey, city);
 kensington(survey);
 collective(survey);
 southAugusta(survey);
@@ -205,6 +206,7 @@ for (const z of [gz - 1.43, gz + 1.43]) if (!patios.decks.some(p => p[0] === gx 
   patios.decks.push([gx, z, 1.168]);
 if (!patios.solid.some(p => p[0] === gx - .934 && p[1] === gz - 2.406))
   patios.solid.push([gx - .934, gz - 2.406, gx - .934, gz + 2.406, gx + .934, gz + 2.406, gx + .934, gz - 2.406]);
+filmDeck(patios);
 extras.things.mk_market_letters = [[-1382.7, 0, -1445.43, -.007]];
 const chalk = extras.things.mk_labyrinth ??= [];
 if (!chalk.some(([x, , z]) => Math.hypot(x! + 1383.89, z! + 1435.93) < .08))
