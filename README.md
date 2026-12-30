@@ -1,3 +1,9 @@
+> **Kensington Market edition · 29 December 2026**
+> Based on [Toronto by Houssam Haidar](https://github.com/hhaidar/toronto-simulator).
+> This fork adds photo-informed street fronts, signage and daytime views on Augusta Avenue, Kensington Avenue and Baldwin Street.
+> See the [field notes, photo dates and rebuild instructions](docs/kensington.md) and the [modified source](https://github.com/interimlabs/toronto-simulator/tree/kensington-accuracy).
+> The original [Toronto Simulator License](LICENSE), including its nonviolence and attribution requirements, applies.
+
 <p align="center">
   <a href="https://toronto.formandelement.com"><img src="docs/logo.svg" alt="Toronto" width="760"></a>
 </p>
@@ -8,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://toronto.formandelement.com"><strong>Visit the city</strong></a>
+  <a href="https://toronto.formandelement.com"><strong>Visit the original city</strong></a>
   &nbsp;·&nbsp; <a href="docs/guide.md">Guide</a>
   &nbsp;·&nbsp; <a href="CREDITS.md">Credits</a>
 </p>
@@ -34,7 +40,7 @@ bun install
 bun run dev      # http://localhost:3000
 ```
 
-`bun run build` writes the finished site to `dist/`, and `bun run start` serves it. Every push to `master` goes online by itself.
+`bun run build` writes the finished site to `dist/`, and `bun run start` serves it. This branch is for local review.
 
 The city needs WebGPU. It runs best in Chrome on a desktop with a graphics card or Apple silicon.
 
