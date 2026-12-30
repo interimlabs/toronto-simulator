@@ -183,12 +183,17 @@ export function augusta(m: Survey) {
     const s = m.at('02 09', -1378.8, -1358.5, 'Augusta Fruit Market', ['Kensington Kitchen', 'fastfood', 'counter']);
     kitchenEaves(s, ['CHEESE FOAM LATTE', 'ESPRESSO', 'ICE CREAM', 'MILKSHAKE', 'KOREAN FRIED CHICKEN'], s.w + .383);
     // The two streets meet under a projecting white panel at 45 degrees.
-    s.diagonal(kitchen, 'white', 4.087, 1.192, 4.353, -s.centre, 45, .661);
+    s.diagonal(kitchen, 'white', 3.864, .847, 3.216, -s.centre - .617, 45, .459);
     for (const x of [-5.319, -.362, 5.327]) s.slab('black', 1.607, 3.012, .173, x, .787, .182);
   }
   {
     const s = m.at('02 09', -1375.7, -1364.2, 'Augusta Fruit Market', ['Kensington Kitchen', 'fastfood', 'counter']);
     kitchenEaves(s, ['HOT DOG', 'MILKSHAKE', 'KOREAN FRIED CHICKEN'], 6.03, .105);
+    // Continue the low canopy and dark glazing on the Nassau return.
+    s.upper('charcoal', 'bronze', 'grey', .177, 3.645, [
+      [.722, 1.784, .661, 2.781, 2, 19, 6], [.907, 1.722, .661, 2.781, 2, 19, 6],
+    ], [0, .638]);
+    s.awning('#292a2a', 3.44, .407, 1.23, { width: 3.98, along: -4.899, valance: .193 });
   }
   {
     const s = m.at('01 06 09', -1389, -1356.7, 'Eative Film Cafe');
@@ -422,4 +427,69 @@ function oxfordWest(m: Survey, add: (id: string, polygon: number[], seed: number
   kiosk.glass('#222122', { door: [.245, 1.027], base: '#302927', sill: .617 });
   kiosk.slab('black', 3.176, .282, 4.43, 0, .04, .186);
   kiosk.awning('#e4e3dd', 2.999, .417, 1.402, { valance: .126, along: .094, width: 3.318 });
+}
+
+/** K02 + K09. A low wraparound shop, a single pitched house with the
+ * ridge running along Nassau, then a taller flat building facing Augusta.
+ * City roof group G50H_SOUTH_1/36950. Preserve the ground perimeter,
+ * shop identifiers and entries, including the neighbouring pizza shop. */
+export function kitchenRoofs(m: Survey, city: BuildingsFile) {
+  const s = [...m.fronts.values()].find(q => q.shop.name === 'Kensington Kitchen' && q.shop.e === 0)!;
+  if (s.building.osm !== 'w373502057') throw new Error('Check Nassau corner outline.');
+  s.mass(3.71, 3.71, 2.68, '#564342');
+  s.building.roof = 0;
+  delete s.building.row;
+  delete s.building.skin;
+  s.building.bare = true;
+
+  const raise = (id: string, corners: number[], y: number, seed: number, brick: boolean) => {
+    const osm = 'city:50H_SOUTH_1:36950:' + id;
+    const v: BuildingsFile['buildings'][number] = {
+      osm, outer: corners, y0: 3.71, y1: y, style: FacadeStyle.BrickVictorian, groundH: 2.97, floorH: 2.97,
+      wall: brick ? [69, 87, 109] : [191, 185, 175], glass: [73, 76, 78], trim: [122, 111, 98],
+      balcony: 0, roof: Number(brick), bare: true, bayW: 3.037, tier: 0, use: 3, seed, frontage: [],
+    };
+    // Edge 3 faces Nassau. No cross gables.
+    if (brick) v.row = { e: 3, n: 1, gables: 0 };
+    else v.coat = 'render';
+    const i = city.buildings.findIndex(b => b.osm === osm);
+    if (i < 0) city.buildings.push(v); else city.buildings[i] = v;
+    return v;
+  };
+  // The grouped City mass has no pitched end. Estimate the setbacks
+  // from the visible eave and both side windows in K02 / K09.
+  const house = raise('nassau', [
+    -1377.81, -1362.961, -1377.88, -1356.78, -1362.57, -1356.648, -1362.512, -1362.905
+  ], 7.45, 40660, true);
+  // Paired white sashes in the painted end and individual double-hung windows in red brick.
+  s.upper('indigo', 'white', 'bronze', 3.71, 6.53, [
+    [.269, 1.21, 4.379, 5.893, 1, 47, 6], [.701, 1.21, 4.379, 5.893, 1, 47, 6],
+  ], true, 0, house);
+  s.upper('red', 'white', 'bronze', 3.71, 6.532, [
+    [.188, .854, 4.476, 5.991, 1, 49, 2], [.432, .873, 4.476, 5.991, 1, 49, 2],
+    [.659, .917, 4.476, 5.991, 1, 49, 2], [.875, .91, 4.476, 5.991, 1, 49, 2],
+  ], true, 3, house);
+  const inner = raise('inner', [
+    -1374.49, -1356.75, -1374.57, -1352.84, -1359.28, -1352.529, -1359.26, -1356.609
+  ], 7.45, 40662, false);
+  s.upper('plaster', 'white', 'grey', 3.71, 7.45, [[.506, 1.285, 4.473, 6.073, 2, 55, 2]], true, 0, inner);
+  const flats = raise('augusta', [
+    -1373.91, -1352.81, -1374.15, -1346.77, -1358.83, -1346.199, -1358.62, -1352.495
+  ], 9.65, 40661, false);
+  const next = city.buildings.find(b => b.osm === 'w373502054' && b.outer[0] === -1374.15);
+  if (!next || next.outer.length !== 8) throw new Error('Check Augusta south of Nassau.');
+  next.y1 = 10.4;
+  next.bare = true;
+  for (const [b, base, sill, head, top, w] of [
+    [flats, 3.71, 4.496, 5.873, 6.683, 1.928],
+    [flats, 6.683, 7.293, 8.781, 9.65, 1.928],
+    [next, 4.025, 4.917, 6.459, 7.256, 1.34],
+    [next, 7.256, 7.847, 9.212, 10.4, 1.34],
+  ] as const)
+    s.upper('plaster', 'bronze', 'grey', base, top, [
+      [.233, w, sill, head, 2, 70, 6], [.746, w, sill, head, 2, 70, 6],
+    ], true, 0, b);
+  // The northern reveal is visible from the corner, between the pitched
+  // house and the first higher parapet. Close the eaves at both ends.
+  s.upper('plaster', 'grey', 'grey', 6.545, 9.65, [], true, 3, flats);
 }

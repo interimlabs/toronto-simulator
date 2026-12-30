@@ -4,7 +4,8 @@
  * --check verifies the checked-in bake without writing. --list prints evidence.
  */
 import { resolve } from 'node:path';
-import type { BuildingsFile } from '../../src/shared/city-types.ts';
+import type { RoadSignsFile } from '../../src/world/roadsigns-types.ts';
+import type { BuildingsFile, StreetsFile } from '../../src/shared/city-types.ts';
 import { marketStreet } from '../../src/shared/market-area.ts';
 import { shopDoor } from '../../src/shared/shops.ts';
 import type { PatiosFile } from '../../src/shared/patios-types.ts';
@@ -20,8 +21,8 @@ import { vintage } from './market-vintage.ts';
 import { southAugusta } from './market-dundas.ts';
 import { collective } from './market-collective.ts';
 import { kensington } from './market-kensington.ts';
-import { augusta, oxford } from './market-augusta.ts';
-import { assembleCorner } from './market-block.ts';
+import { augusta, oxford, kitchenRoofs } from './market-augusta.ts';
+import { assembleCorner, cornerSigns } from './market-block.ts';
 import { baldwin } from './market-baldwin.ts';
 
 const root = resolve(import.meta.dir, '../../public');
@@ -30,6 +31,9 @@ const extrasPath = resolve(root, 'data/extras.json'), atlasPath = resolve(root, 
 const city: BuildingsFile = await Bun.file(cityPath).json(), signs: SignsFile = await Bun.file(signsPath).json();
 const extras: ExtrasFile = await Bun.file(extrasPath).json();
 if (!signs.rects || !signs.parts || !signs.ranks || signs.stamp !== shopStamp(city)) throw new Error('Rebuild the shop signage before applying the survey.');
+const streetsPath = resolve(root, 'data/streets.json'), namesPath = resolve(root, 'data/roadsigns.json');
+const streets: StreetsFile = await Bun.file(streetsPath).json(), names: RoadSignsFile = await Bun.file(namesPath).json();
+cornerSigns(streets, names, extras);
 const survey = new Survey(city, signs);
 assembleCorner(survey, city);
 baldwin(survey);
@@ -42,6 +46,7 @@ eastAugusta(survey);
 junction(survey);
 nassau(survey);
 oxford(survey, city);
+kitchenRoofs(survey, city);
 const fronts = [...survey.fronts.values()], custom = (index: number) => survey.fronts.has(index);
 // Adjust electrical drops and remove fixtures whose support disappeared.
 const roofs = [...new Set(fronts.filter(f => f.shop.front).map(f => f.building))];
@@ -269,6 +274,8 @@ for (const f of fronts) for (const p of f.pieces) {
 }
 const output: [string, Buffer][] = [
   [cityPath, Buffer.from(JSON.stringify(city))],
+  [streetsPath, Buffer.from(JSON.stringify(streets))],
+  [namesPath, Buffer.from(JSON.stringify(names))],
   [signsPath, Buffer.from(JSON.stringify(signs))],
   [patioPath, Buffer.from(JSON.stringify(patios))],
   [extrasPath, Buffer.from(JSON.stringify(extras))],

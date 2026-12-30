@@ -2,7 +2,9 @@
  * roof subdivisions. Their east ends occupy the shop and the party wall.
  * Preserve their west returns. Keep the street edge and the Baldwin corner.
  * The front must be continuous from the south line of w414728007. */
-import type { BuildingsFile } from '../../src/shared/city-types.ts';
+import type { ExtrasFile } from '../../src/world/extras-types.ts';
+import type { RoadSignsFile } from '../../src/world/roadsigns-types.ts';
+import type { BuildingsFile, StreetsFile } from '../../src/shared/city-types.ts';
 import type { Survey } from './market-front.ts';
 
 /** Transfer a point on a receding line to a distance along it. All three
@@ -51,4 +53,34 @@ export function assembleCorner(m: Survey, city: BuildingsFile) {
   m.at('10 13 19', -1281.292, -1274.13, 'Kensary', ['Love, Calista', 'fashion', 'gifts']);
   m.at('10 13', -1284.855, -1277.443, 'Kensary', ['Love, Calista', 'fashion', 'gifts']);
   m.fill('12 13 15', osm, -1287.065, -1277.475, ['Laya Skye Jewelry', 'jewelry', 'jewelry'], [6.88, 11.45]);
+}
+
+/** K10 and K13 both show the Kensington blade strapped to the wooden
+ * pole on Baldwin. Move the two name plates together. Keep the existing
+ * lamp index and its cables. The independent parking post is visible
+ * by the cheese-shop windows in K13 and K37. */
+export function cornerSigns(streets: StreetsFile, file: RoadSignsFile, extras: ExtrasFile) {
+  const px = -1284.95, pz = -1280.39;
+  const post = (x: number, z: number) => x === -1280.022 && z === -1278.639;
+  const lamp = streets.lamps.findIndex(([x, z]) => x === px && z === pz);
+  const names = file.names.filter(([, x, , z]) => post(x, z) || (x === px && z === pz));
+  if (lamp < 0 || !extras.wooden.some(([i]) => i === lamp) || names.length !== 2 ||
+      !['Kensington', 'Baldwin'].every(word => names.some(n => file.art[n[8]]?.split('|')[1] === word)))
+    throw new Error('Recheck the southwest pole at Kensington and Baldwin.');
+  for (const n of names) {
+    n[1] = px; n[2] = 3.93; n[3] = pz; n[5] = .147;
+  }
+  if (!file.lamps.includes(lamp)) file.lamps.push(lamp);
+  // Both faces of the banner occupy the same vertical strip as the new arm.
+  extras.things.banner_arms = (extras.things.banner_arms ?? []).filter(([x, , z]) => x !== px || z !== pz);
+  extras.papers = extras.papers.filter(([, kind, x, y, z]) => !(kind === 3 && y === 4.9 && x === -1284.96 && z === -1279.89));
+  streets.furniture = streets.furniture.filter(([kind, x, z]) => kind !== 'street_sign_pole' || !post(x, z));
+  // The street renderer and collision/traffic systems must agree on the post.
+  const old = (x: number, z: number) => x === -1278.724 && z === -1275.356;
+  for (const row of streets.furniture) if (row[0] === 'traffic_post' && old(row[1], row[2])) {
+    row[1] = -1278.935; row[2] = -1264.18;
+  }
+  for (const row of file.plates ?? []) if (old(row[0], row[2])) {
+    row[0] = -1278.935; row[2] = -1264.18;
+  }
 }

@@ -18,7 +18,9 @@ import { CURB_H } from '../src/shared/geo-ref.ts';
 import { buildFronts, headOf, SHOP_BYTES } from '../src/world/fronts.ts';
 import { topOf, type Block } from '../src/world/relief.ts';
 import { marketViews, setMarketView } from '../src/app/market-views.ts';
-import type { BuildingsFile } from '../src/shared/city-types.ts';
+import type { BuildingsFile, StreetsFile } from '../src/shared/city-types.ts';
+import type { RoadSignsFile } from '../src/world/roadsigns-types.ts';
+import { rowRoof } from '../src/world/rowroofs.ts';
 import { clearTables } from '../src/shared/own-ground.ts';
 import { unpackYards } from '../src/world/yards.ts';
 import { clearOxfordSpaces, marketClutter, marketStreet } from '../src/shared/market-area.ts';
@@ -346,4 +348,43 @@ test('the packed floor carries a walker from the sidewalk to the cheese counter 
     expect(outside.y).toBeCloseTo(CURB_H, 2);
   }
   for (const x of [.3, 4.33]) expect(approach(x)[0].depth).toBeGreaterThan(-.1);
+});
+
+test('the two street names share the wooden pole and the parking sign follows its post', async () => {
+  const streets: StreetsFile = await data('streets'), file: RoadSignsFile = await data('roadsigns');
+  const extras: ExtrasFile = await data('extras');
+  const x = -1284.95, z = -1280.39;
+  const lamp = streets.lamps.findIndex(v => v[0] === x && v[1] === z);
+  expect(extras.wooden.some(([i]) => i === lamp)).toBeTrue();
+  // Other hardware can already list a lamp multiple times in the base map.
+  expect(file.lamps).toContain(lamp);
+  const pair = file.names.filter(n => n[1] === x && n[3] === z);
+  expect(pair.map(n => file.art[n[8]]!.split('|')[1]).sort()).toEqual(['Baldwin', 'Kensington']);
+  expect(Math.abs(Math.cos(pair[0]![4] - pair[1]![4]))).toBeLessThan(.03);
+  expect((extras.things.banner_arms ?? []).some(v => v[0] === x && v[2] === z)).toBeFalse();
+  expect(streets.furniture.some(([, a, b]) => (a === -1280.022 && b === -1278.639) ||
+    (a === -1278.724 && b === -1275.356))).toBeFalse();
+  const post = streets.furniture.filter(([type, a, b]) => type === 'traffic_post' && a === -1278.935 && b === -1264.18);
+  expect(post).toHaveLength(1);
+  expect(file.plates!.filter(([a, , b]) => a === post[0]![1] && b === post[0]![2])).toHaveLength(1);
+});
+
+test('the corner at Nassau has a pitched house over a lower store and a taller flat neighbour', () => {
+  const base = city.buildings.find(b => b.osm === 'w373502057')!;
+  const volumes = city.buildings.filter(b => b.osm?.startsWith('city:50H_SOUTH_1:36950:'));
+  expect(volumes).toHaveLength(3);
+  expect(volumes.every(b => b.y0 === base.y1 && b.y1 > b.y0 && b.frontage?.length === 0)).toBeTrue();
+  const house = volumes.find(b => b.row)!;
+  expect(house.row).toEqual({ e: 3, n: 1, gables: 0 });
+  const roof = rowRoof(house)!;
+  const peak = Math.max(...roof.tris.filter((_, i) => i % 3 === 1));
+  expect(roof.eave).toBeCloseTo(6.525, 2);
+  expect(peak).toBeGreaterThan(house.y1);
+  expect(peak).toBeLessThan(volumes.find(b => b.osm!.endsWith(':augusta'))!.y1);
+  const attached = parts.filter(p => p[0] === Part.Return && p[p.length - 2] === city.buildings.indexOf(house));
+  expect(attached.map(p => p[p.length - 1]).sort()).toEqual([0, 3]);
+  for (const p of attached) {
+    expect(p[4]! / 100).toBe(base.y1);
+    expect(Math.abs(p[5]! / 100 - roof.eave)).toBeLessThan(.016);
+  }
 });

@@ -336,6 +336,111 @@ const sky = flat('garden.sky', [.18, .608, .69], .63);
 const wheat = flat('garden.wheat', [.774, .68, .443], .82);
 const gardenPaint = [rose, teal, mint, lime, sky, teal, lime, wheat, teal, mint, sky, lime];
 
+const pine = flat('garden.pine', [.035, .26, .251], .54);
+const lilac = flat('garden.lilac', [.694, .546, .765], .61);
+const jade = flat('garden.jade', [.18, .752, .663], .61);
+const plum = flat('garden.plum', [.487, .197, .338], .57);
+const ivory = flat('garden.ivory', [.9, .91, .806], .6);
+const flow = [pine, sky, teal, jade, rose, pine, lime, mint, wheat, pine, teal, sky, mint, plum, lime, mint, lilac];
+
+/** An irregular band of paint fitted to a panel. Shared boundary samples
+ * let the base colours touch without any tubes or seams sticking out. */
+function rivulets(k: Kit, n: number, rows: number, seed: number,
+  map: (u: number, v: number) => V3, flip: boolean, colours: number[]) {
+  const R = rng(seed), shift = R() * 5;
+  const field = (i: number, j: number): V3 => {
+    const h = j / rows;
+    const w = .212 * Math.sin(i * 1.737 + j * 1.26) + .247 * Math.cos(shift + j * 1.659 + i * .32);
+    return map(i <= 0 ? 0 : i === n ? 1 : (i + w) / n, h);
+  };
+  let left = Array.from({ length: rows + 1 }, (_, j) => field(0, j));
+  for (let i = 0; i < n; ++i) {
+    const right = left.map((_, j) => field(i + 1, j)), limit = R() * rows;
+    k.mat(colours[Math.floor(R() * colours.length)]!);
+    for (let j = 0; j < rows; ++j) {
+      if (j === Math.floor(limit) && i % 4 !== 0)
+        k.mat(colours[(i * 7 + j) % colours.length]!);
+      const a = left[j]!, b = right[j]!, c = right[j + 1]!, d = left[j + 1]!;
+      if (flip) k.g.quad(a, d, c, b);
+      else k.g.quad(a, b, c, d);
+    }
+    left = right;
+  }
+}
+
+/** The written side windows are sheet metal over the old glass, painted
+ * right up to the seals. Separate strips at the shoulder and rubbing rail. */
+function paintSides(k: Kit, side: number, axle: number) {
+  const face = (x: number, u: number, y: number): V3 => [x * side, y, u];
+  const seed = 7390 + side;
+  // The arch lip carries its own trim. Stop the stripes above the tyres.
+  rivulets(k, k.near ? 88 : 38, k.near ? 10 : 4, seed, (u, h) => {
+    const z = 4.398 * (u - .5), at = Math.abs(Math.abs(z) - axle);
+    const y = at > .448 ? .256 : .382 + Math.sqrt(Math.max(0, .431 ** 2 - at * at));
+    return face(.895, z, y + h * (.823 - y));
+  }, side > 0, flow);
+  rivulets(k, k.near ? 54 : 27, k.near ? 9 : 4, seed + 3, (u, h) => {
+    const z = -.927 + u * 2.357;
+    const top = Math.min(1.463, 1.463 + (z + .365) * .905, 1.463 - (z - .933) * 1.031);
+    return face(.882, z, .917 + h * (top - .917));
+  }, side > 0, [mint, sky, jade, lime, teal, mint, sky, rose, jade, lime, mint, wheat]);
+  const pt = (z: number, y: number): V3 => face(.898, z, y);
+  const seal = (ring: V2[]) => k.mat(pine).tube(ring.map(([z, y]) => pt(z, y)), .011, 5);
+  seal([[-1.062, .903], [-.403, 1.428], [-.303, 1.474], [.312, 1.474], [.345, .899], [-1.062, .903]]);
+  seal([[.312, 1.474], [.898, 1.474], [1.007, 1.418], [1.535, .887], [.344, .9]]);
+  seal([[-.873, .887], [-.859, .298], [-.799, .259], [.344, .259], [.345, .899]]);
+  seal([[.344, .259], [.843, .259], [.978, .353], [1.004, .621], [1.248, .794], [1.449, .85]]);
+  for (const z of [-axle, axle]) {
+    const arc: V3[] = [];
+    for (let i = 0; i <= 20; ++i) {
+      const a = i * Math.PI / 20;
+      arc.push(pt(z + .423 * Math.cos(a), .37 + .394 * Math.sin(a)));
+    }
+    k.mat(teal).tube(arc, .018, 6);
+  }
+  for (const [a, b] of [[-2.29, -1.81], [-.946, .948], [1.81, 2.238]] as const) {
+    k.mat(pine).tube([pt(a, .429), pt(b, .429)], .021, 6);
+    k.mat(mint).tube([pt(a, .45), pt(b, .45)], .009, 5);
+  }
+  // A mirror only on the driver's side and a small label in the rear window.
+  if (side < 0) {
+    k.mat(mint).box(-.97, .957, .997, .231, .104, .131, .033);
+    k.mat(teal).box(-1.012, .956, .927, .144, .07, .015, .006);
+    k.mat(jade).box(-.894, 1.153, -.369, .009, .195, .376, 0);
+  }
+  for (const z of [-.722, .452]) {
+    k.mat(pine).box(.912 * side, .778, z, .036, .056, .161, .012);
+    k.mat(teal).box(.931 * side, .789, z, .02, .028, .15, .008);
+  }
+}
+
+/** Back panel, opening under the boot lip and rain of colour running
+ * over both bumpers. The July image shows the whole end painted over. */
+function trunk(k: Kit) {
+  const rear = [teal, plum, rose, mint, teal, lilac, sky, jade, teal, wheat];
+  k.mat(pine).box(0, .626, -2.38, 1.637, .257, .053, .019);
+  k.mat(mint).box(0, .832, -2.157, 1.759, .089, .524, .033);
+  k.mat(teal).box(0, .646, -2.411, .416, .21, .053, .009);
+  k.mat(pine).box(0, .652, -2.443, .309, .16, .012, .005);
+  k.mat(mint).box(0, .976, -1.911, 1.702, .281, .049, .021);
+  for (const s of [-1, 1]) {
+    k.mat(rose).box(s * .534, .639, -2.408, .572, .194, .039, .02);
+    if (k.mid) {
+      rivulets(k, k.near ? 12 : 7, k.near ? 5 : 3, 501 + s, (u, v) =>
+        [s * .534 + (u - .5) * .546, .551 + v * .172, -2.43], true, rear);
+      k.mat(mint).box(s * .534, .707, -2.432, .541, .014, .006, 0);
+    }
+  }
+  if (!k.mid) return;
+  rivulets(k, k.near ? 29 : 14, k.near ? 6 : 3, 322, (u, v) =>
+    [(u - .5) * 1.661, .872 + v * .236, -1.938], true, [wheat, mint, sky, lilac, teal, lime, jade]);
+  rivulets(k, k.near ? 29 : 14, k.near ? 6 : 3, 322, (u, v) =>
+    [(u - .5) * 1.682, .879, -2.381 + v * .431], true, rear);
+  if (k.near) k.at(m4.mul(m4.translate(0, .882, -2.278), m4.rotX(-Math.PI / 2)), q => {
+    q.mat(ivory); text(q, 'KENSINGTON', 0, -.077, .148, { weight: 1.23, align: 'c', narrow: 1.07 });
+  });
+}
+
 /** The summer Garden Car. Painted steel over the side windows, soil up to
  * the sills, and a raised bed where the windscreen used to be. K39–40.
  * Reinterpret the flowing bands and little blossoms in mesh colours. */
@@ -355,40 +460,15 @@ export const mk_garden_car: PropSpec = {
     k.mat(teal).prism('x', lower, -.892, .892, { bevel: .021 });
     k.mat(P.dark).box(0, .339, .003, 1.41, .228, 4.331, .055);
     k.mat(mint);
-    // Side panels at shallow angles to the centre line, square shoulders
-    // and doors, but an open roof. The view through the car is all foliage.
+    // The planted bed is open between the painted steel sides.
     for (const sign of [-1, 1]) {
       const side: V2[] = [[-1.954, .804], [-.958, 1.044], [-.397, 1.482], [-.261, 1.517], [.876, 1.517],
         [1.09, 1.47], [1.66, .864], [1.831, .813]];
       k.mat(mint).prism('x', side, sign * .843 - .037, sign * .843 + .037);
-      k.mat(teal).slab(.891 * sign, .411, .444, -.012, .03, 1.953, .005);
-      k.mat(mint).slab(.892 * sign, .791, .835, -.111, .05, 4.284, .012);
+      k.mat(mint).slab(.892 * sign, .814, .852, -.045, .038, 4.172, .012);
       if (k.mid) {
-        const Pnt = (z: number, y: number): V3 => [.896 * sign, y, z];
-        k.mat(P.dark).tube([Pnt(-.96, .282), Pnt(-.96, .827), Pnt(-.344, 1.464), Pnt(.366, 1.466),
-          Pnt(.366, .838), Pnt(.372, .276)], .008, 4);
-        k.tube([Pnt(.356, 1.464), Pnt(.988, 1.464), Pnt(1.503, .891)], .011, 4);
-        k.mat(mint).box(.97 * sign, .957, -.789, .231, .104, .131, .033);
-        for (const z of [.183, 1.003]) k.mat(P.dark).box(.912 * sign, .765, z, .04, .038, .159);
-        // Broad and fine rivulets. Leave the wheel arches unobstructed.
-        const count = k.pick(75, 37, 18), dz = 4.418 / count;
-        for (let i = 0; i < count; i++) {
-          const z = -2.217 + (i + .5) * dz, dzWheel = Math.abs(Math.abs(z) - axle);
-          const base = dzWheel > .441 ? .267 : .384 + Math.sqrt(Math.max(0, .428 ** 2 - dzWheel ** 2)) + .02;
-          const top = Math.min(1.458, .806 + Math.max(0, Math.min((z + 1.96) * .293, (1.69 - z) * .966)) +
-            Math.max(0, Math.min(.298, (z + .938) * .555, (1.343 - z) * .331)));
-          const y = base + .026 + rand() * .185, h = Math.max(.067, top - rand() * .247 - y);
-          if (h < .121 || y + h > top) continue;
-          const w = dz * (.24 + rand() * .37);
-          const n = k.near ? 7 : 3, curve: V3[] = [];
-          k.mat(gardenPaint[(i * 5 + (sign > 0 ? 1 : 0)) % gardenPaint.length]!);
-          for (let j = 0; j <= n; ++j) {
-            const yy = y + j / n * h;
-            curve.push([sign * (yy > .901 ? .881 : .894), yy, z + .014 * Math.sin(j * 2.361 + i)]);
-          }
-          k.tube(curve, t => w * (.825 + .175 * Math.sin(t * 13.72 + i)), 4, true);
-        }
-        k.move(sign * .907, .674, 1.899, q => {
+        paintSides(k, sign, axle);
+        k.move(sign * .907, .654, 1.985, q => {
           q.mat(rose);
           for (let i = 0; i < 6; i++) q.dot(.104 * Math.cos(i * TAU / 6), .104 * Math.sin(i * TAU / 6), .067, .001, 9);
           q.mat(wheat).dot(0, 0, .076, .004, 12);
@@ -401,7 +481,22 @@ export const mk_garden_car: PropSpec = {
         disc(P.dark, .224, .118);
         if (!k.mid) continue;
         k.mat(P.rubber).torus([cx + .115 * sign, .345, z], [1, 0, 0], .28, .058, 23, 6);
-        disc(P.black, .192, .126); disc(P.dark, .097, .136);
+        disc(P.black, .192, .126); disc(P.charcoal, .167, .131); disc(P.dark, .095, .136);
+        if (k.near) {
+          for (let j = 0; j < 10; ++j) {
+            const a = TAU * j / 10, y = .345 + .131 * Math.sin(a), u = z + .131 * Math.cos(a);
+            k.mat(P.black).cyl([cx + .132 * sign, y, u], [cx + .136 * sign, y, u], .021, .021, 7);
+          }
+          // Scuffed rim paint on the street side, dark steel on the curb side.
+          for (let i = 0; i < 5; ++i) {
+            const group: V3[] = [];
+            for (let j = 0; j <= 6; ++j) {
+              const a = TAU * (i + j * .087) / 5;
+              group.push([cx + .13 * sign, .345 + .197 * Math.sin(a), z + .197 * Math.cos(a)]);
+            }
+            k.mat(sign > 0 ? ivory : P.charcoal).tube(group, .012, 5);
+          }
+        }
         if (k.near) for (let i = 0; i < 5; i++) {
           const a = i * TAU / 5;
           k.mat(P.galv).cyl([cx, .345 + .064 * Math.cos(a), z + .064 * Math.sin(a)],
@@ -410,21 +505,27 @@ export const mk_garden_car: PropSpec = {
       }
     }
     for (const sign of [-1, 1]) {
-      const z = 2.31 * sign;
-      k.mat(mint).box(0, .383, z, 1.828, .231, .226, .068);
-      k.mat(teal).box(0, .378, z + .104 * sign, 1.781, .043, .035, .009);
-      for (const x of [-.572, .572]) {
-        k.mat(P.charcoal).box(x, .631, z + .061 * sign, .553, .192, .057, .024);
-        k.mat(sign > 0 ? rose : mint).box(x, .634, z + .09 * sign, .503, .143, .065, .017);
-      }
-      k.mat(mint).box(0, .822, sign * 2.124, 1.742, .094, .489, .027);
-      if (k.mid) for (let i = 0; i < 20; ++i) {
-        const x = -.821 + .086 * i;
-        k.mat(gardenPaint[(i * 7) % gardenPaint.length]!);
-        k.box(x, .391, sign * 2.422, .03 + .027 * rand(), .136 + rand() * .04, .011, .004);
+      const z = 2.321 * sign;
+      k.mat(mint).box(0, .382, z, 1.824, .228, .272, .068);
+      if (k.mid) rivulets(k, k.near ? 28 : 15, k.near ? 6 : 3, 327 + sign, (u, v) =>
+        [(u - .5) * 1.728, .306 + v * .146, 2.46 * sign], sign < 0, gardenPaint);
+      for (const y of [.333, .391, .424])
+        k.mat(y === .391 ? pine : teal).box(0, y, 2.459 * sign, 1.767, .012, .014, .002);
+    }
+    trunk(k);
+    k.mat(mint).box(0, .812, 2.11, 1.742, .094, .475, .027);
+    for (const x of [-.572, .572]) {
+      k.mat(P.charcoal).box(x, .631, 2.369, .553, .192, .057, .024);
+      k.mat(mint).box(x, .634, 2.397, .503, .143, .065, .017);
+    }
+    if (k.mid) {
+      k.mat(pine).box(0, .637, 2.362, .571, .165, .046, .018);
+      for (let i = 0; i < 4; ++i) k.mat(teal).box(0, .579 + i * .037, 2.39, .562, .012, .02, .002);
+      for (let j = 0; j < 18; ++j) {
+        const x = -.829 + .098 * j;
+        k.mat(gardenPaint[j % gardenPaint.length]!).box(x, .863, 2.108, .064, .007, .349, 0);
       }
     }
-    k.mat(mint).box(0, 1.008, -1.921, 1.757, .363, .057, .023);
     k.mat(P.soil).box(0, .848, 0, 1.695, .069, 3.768, .008);
     const n = k.pick(53, 27, 14);
     for (let i = 0; i < n; ++i) {
@@ -439,9 +540,23 @@ export const mk_garden_car: PropSpec = {
       k.mat(STEM).cyl([x * .42, .865, z], [x, y, z], .013, .007, 5);
       k.plant('boxwood', x, y - .447, z, .612, k.pick(4, 3, 2), i * 1.579, .147);
     }
-    if (k.mid) for (let j = 0; j < 13; j++) {
-      const x = (rand() - .5) * 1.32, z = j < 6 ? -1.872 : 1.86;
+    if (k.mid) for (let j = 0; j < 22; j++) {
+      const x = (rand() - .5) * 1.565, z = j < 10 ? -1.887 : 1.86;
       k.plant('trailing', x, .567, z, .219, 2, .51 * j, .288);
+    }
+    // Mixed heights and an asymmetric crown, as seen from opposite
+    // sidewalks. A narrow planted strip runs under the wheels by the curb.
+    if (k.mid) {
+      for (let i = 0; i < k.pick(14, 7, 3); ++i) {
+        const a = i * 2.39, x = .13 + Math.sin(a) * .54, z = .19 + Math.cos(a) * .54;
+        const h = 1.553 + .56 * rand() + .151 * Math.cos(a);
+        k.mat(STEM).tube([[x * .5, 1, z], [x, h - .32, z], [x + .086, h, z + .037]], .013, 5);
+        k.plant(i % 4 ? 'boxwood' : 'grass', x, h - .452, z, .822, k.pick(5, 3, 2), a, .27);
+      }
+      for (let i = 0; i < k.pick(28, 12, 6); ++i) {
+        const z = -2.28 + (i + rand()) * 4.55 / (k.near ? 28 : 12);
+        k.plant('grass', -.874 + .083 * rand(), .014, z, .139 + .153 * rand(), 3, i, .29);
+      }
     }
     if (k.mid) for (let j = 0; j < 19; ++j) {
       const x = (rand() - .5) * 1.572, z = -1.796 + 2.117 * rand(), y = 1.039 + rand() * .883;
