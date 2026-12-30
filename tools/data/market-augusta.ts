@@ -72,8 +72,8 @@ export function augusta(m: Survey) {
     s.glass('#922821', { base: '#ac3e27', cover: 'brick', sill: .514, door: [.722, 1.037] });
     s.panel({ paper: '#b22f21', motif: 'top', lines: [
       ['TACOS AL PASTOR', 'heavy', '#fffaf0', .416, .156, .464, .13],
-      ['EL', 'marker', '#fff6de', .102, .213, .342, .825],
-      ['TROMPO', 'marker', '#fff6de', .326, .207, .607, .827]
+      ['EL', 'marker', '#fff6de', .102, .185, .342, .736],
+      ['TROMPO', 'marker', '#fff6de', .326, .176, .607, .737]
     ] }, 'red', 3.565, 1.505, s.w + .04, 0, .021, .147);
     terrace(s, -.981, 2.931, 2.723);
     s.awning('#28272b', 3.022, .373, 2.751, { width: 3.422, along: -.912, valance: .142 });

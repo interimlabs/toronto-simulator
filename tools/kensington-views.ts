@@ -12,6 +12,35 @@ import { launch, relay, flags } from './lib/browser.ts';
 // id, camera x/z, aim x/z, elevation angle (rad), local time, optional eye height (m).
 const views: [string, number, number, number, number, number, number, number?][] = [
   ['corner', -1271, -1285, -1282, -1275, .135, 10.7],
+  // Oblique references, identified in docs/kensington.md. Use --across 60.74 --h 960.
+  ['k01', -1388.9, -1365.22, -1382.84, -1350.1, .115, 14.2, 1.76],
+  ['k02', -1389.98, -1373.78, -1377.7, -1359.5, .118, 14.4, 1.77],
+  ['k03', -1388.34, -1411.18, -1373.65, -1420.98, .119, 14.9, 1.71],
+  ['k04', -1379.56, -1302.36, -1383.7, -1315.35, .07, 12.33, 1.78],
+  ['k05', -1379.69, -1442.4, -1388.28, -1420.31, .036, 10.95, 1.81],
+  ['k07', -1390.24, -1424.11, -1375, -1406.18, .066, 14.34, 1.83],
+  ['k10', -1268.53, -1281.14, -1286.9, -1282.43, .115, 11.14, 1.8],
+  ['k11', -1287.1, -1281.6, -1274.52, -1288.35, .165, 14.67, 1.69],
+  ['k12', -1313.72, -1287.77, -1295.47, -1281.44, .096, 11.77, 1.91],
+  ['k13', -1267.164, -1288.5, -1277.892, -1278.016, .141, 10.87, 1.755],
+  ['k14', -1292.74, -1282.76, -1309.2, -1284.33, .115, 13.3, 1.79],
+  ['k15', -1304.9, -1288.12, -1289.16, -1281.25, .103, 11.7, 1.74],
+  ['k17', -1302.12, -1287.43, -1317.21, -1283.56, .104, 13.6, 1.75],
+  ['k18', -1272.33, -1231.17, -1277.95, -1249.35, .135, 10.38, 1.86],
+  ['k19', -1272.21, -1231.02, -1279.59, -1246.06, .104, 10.26, 1.8],
+  ['k21', -1282.47, -1192.34, -1272.84, -1211.08, .085, 14.58, 1.84],
+  ['k22', -1271.77, -1215.34, -1277.85, -1231.92, .129, 10.13, 1.87],
+  ['k24', -1389.87, -1430.51, -1373.64, -1437.51, .137, 14.72, 1.82],
+  ['k25', -1381.82, -1030.56, -1387.55, -1049.58, .096, 10.78, 1.79],
+  ['k33', -1272.75, -1053.66, -1268.18, -1053.18, .098, 15.35, 1.79],
+  ['k35', -1376.96, -1283.09, -1385.74, -1297.19, .071, 12.67, 1.75],
+  ['k37', -1279.7, -1270.15, -1276.54, -1254.14, .053, 11.14, 1.76],
+  ['k38', -1280.44, -1209.48, -1270.43, -1193.84, .084, 14.78, 1.81],
+  ['k39', -1389.73, -1448.35, -1386.01, -1445.93, -.168, 14.89, 1.69],
+  ['k40', -1380.25, -1449.71, -1386.3, -1445.26, -.11, 11.45, 1.71],
+  ['cheese-front', -1271.013, -1261.17, -1281.43, -1263.51, .154, 10.88, 1.75],
+  ['cheese-door', -1277.56, -1264.35, -1281.48, -1263.31, .148, 10.87, 1.745],
+  ['cheese-room', -1282.95, -1263.49, -1289.86, -1263.15, -.137, 11.6, 1.786],
   ['cheese', -1272.7, -1278, -1281, -1270, .15, 10.7],
   ['butcher', -1275.9, -1279.4, -1278, -1290, .165, 14],
   ['bakery', -1275.8, -1280.3, -1266, -1290, .125, 14],
@@ -148,6 +177,16 @@ try {
   if (f.walk && !marketViews.some(v => v[0] === f.walk)) throw new Error('Unknown market start');
   await page.goto(`http://127.0.0.1:${f.port ?? 3000}/?${initial}&quality=ultra&scale=1${f.lean ? '&device=tablet' : ''}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => (window as any).__sim?.state.ready, { timeout: 240_000 });
+  // Keep one horizontal angle across aspect ratios for reference matches.
+  // Use the same camera setting on both branches. Omit for normal gameplay.
+  if (f.across) {
+    const across = Number(f.across);
+    if (!Number.isFinite(across) || across < 30 || across > 110) throw new Error('Use 30–110 degrees across.');
+    await page.evaluate(deg => {
+      const cam = (window as any).__sim.world.renderer.camera.camera;
+      cam.fov = Math.atan(Math.tan(deg * Math.PI / 360) * innerHeight / innerWidth) * 360 / Math.PI;
+    }, across);
+  }
   if (f.walk) {
     await page.waitForFunction(() => (window as any).__sim.frames >= 30);
     const { current, starts } = await page.evaluate(views => {
@@ -166,6 +205,28 @@ try {
       }) };
     }, marketViews);
     console.log('Walking start', JSON.stringify(current), JSON.stringify(starts));
+    await page.waitForFunction(() => !!(window as any).__sim.world.collider.holds, { timeout: 60_000 });
+    const approach = await page.evaluate(() => {
+      const c = (window as any).__sim.world.collider, step = .42;
+      // The spawn check treats any building interior as obstructed. Exercise
+      // the walker's movement and foot support instead, including the return.
+      const x0 = -1281.4657, z0 = -1263.1596, nx = .99987, nz = .01586;
+      let x = x0 + nx * 1.2, z = z0 + nz * 1.2, y = c.ground(x, z);
+      const log: number[][] = [];
+      for (const sign of [-1, 1]) {
+        for (let i = 0; i < 42; ++i) {
+          [x, z] = c.move(x, z, sign * .1 * nx, sign * .1 * nz, .32, y + step, y);
+          y = c.floor(x, z, y, step);
+          if (i % 6 === 5) log.push([Math.round((x - x0) * 100), Math.round((z - z0) * 100), Math.round(y * 100)]);
+        }
+      }
+      return log;
+    });
+    console.log('Shop entrance, distances and elevation in cm', JSON.stringify(approach));
+    if (approach[6]![0]! > -285 || approach[13]![0]! < 110 ||
+        approach.some(p => !p.every(Number.isFinite) || Math.abs(p[1]!) > 26)) {
+      throw new Error('Blocked on the way to or from the cheese counter');
+    }
     await page.screenshot({ path: join(f.out, 'walk-' + f.walk + '.jpg') as `${string}.jpg`, type: 'jpeg', quality: 94, captureBeyondViewport: false });
     const [, ax, az] = marketViews.find(v => v[0] === f.walk)!;
     if (current.mode !== 'walk' || current.clockRate !== 0 || current.weather !== 'fair' || Math.hypot(current.x - ax, current.z - az) > 1 ||

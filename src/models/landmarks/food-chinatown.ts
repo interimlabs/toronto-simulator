@@ -10,11 +10,11 @@ import { beam, clean, Face, lerp, rect, sheet, slab } from './kit.ts';
 import { letters } from './letters.ts';
 import { GL, L } from './mats.ts';
 import { aged, at, awning, bottles, line, menuBoard, SF, shopGlass, soldiers, tiles } from './storefront.ts';
-import { CHEESE_WIDTH as GU, corner, russet } from './market-corner.ts';
+import { CHEESE_EDGE as GU, SOUTH_END, NORTH_END, cheeseWindows, corner, russet } from './market-corner.ts';
 import type { LandmarkDef } from './types.ts';
 
 const m = (id: string, color: V3, rough: number, o: object = {}): number => defineMaterial(`lm.ch.${id}`, { color, rough, ...o }), sign = (id: string, color: V3, glow: V3, emit: number): number => m(id, color, 0.45, { emissive: glow, emit, channel: Emit.Night });
-const RED = sign('red', [0.56, 0.05, 0.04], [1, 0.12, 0.07], 0.5), YELLOW = sign('yellow', [0.88, 0.66, 0.08], [1, 0.72, 0.12], 0.75), GILT = sign('gilt', [0.8, 0.62, 0.2], [1, 0.76, 0.3], 0.9), CHALK = sign('chalk', [0.9, 0.89, 0.85], [1, 0.95, 0.85], 0.9), BLUE = m('blue', [0.06, 0.15, 0.42], 0.5), LEMON = m('lemon', [0.93, 0.85, 0.42], 0.5), FACE = m('face', [0.57, 0.56, 0.54], 0.9, { tex: 'limestone' });
+const RED = sign('red', [0.56, 0.05, 0.04], [1, 0.12, 0.07], 0.5), YELLOW = sign('yellow', [0.88, 0.66, 0.08], [1, 0.72, 0.12], 0.75), GILT = sign('gilt', [0.8, 0.62, 0.2], [1, 0.76, 0.3], 0.9), CHALK = sign('chalk', [0.9, 0.89, 0.85], [1, 0.95, 0.85], 0.9), BLUE = m('blue', [0.06, 0.15, 0.42], 0.5), LEMON = m('lemon', [0.93, 0.85, 0.42], 0.5), FACE = m('face', [.29, .25, .205], .87, { tex: 'brick_buff' });
 const NEON_R = m('neon.red', [0.9, 0.2, 0.15], 0.4, { emissive: [1, 0.12, 0.08], emit: 5, channel: Emit.Interior }), NEON_G = m('neon.green', [0.3, 0.9, 0.5], 0.4, { emissive: [0.15, 1, 0.4], emit: 4, channel: Emit.Interior });
 const SOFT = [[0.12, 0.25, 0.12], [0.6, 0.1, 0.06], [0.85, 0.55, 0.1], [0.8, 0.8, 0.78]].map((c, i) => m(`soft${i}`, c as V3, 0.15, { noSnow: true })), RIND = [[0.86, 0.68, 0.3], [0.72, 0.42, 0.12], [0.88, 0.82, 0.62], [0.5, 0.1, 0.06], [0.62, 0.52, 0.36]].map((c, i) => m(`rind${i}`, c as V3, 0.55, { noSnow: true }));
 
@@ -92,15 +92,14 @@ export const kingsPlace: LandmarkDef = {
 
 // ---------------------------------------------------------------- Global Cheese, 76 Kensington Avenue, and the shop beside it
 
-const GC = [0, 0, 11.09, 0, 11.09, -11.65, 6.91, -11.65, 6.91, -24.31, 0.12, -24.23];
+const GC = [SOUTH_END, 0, NORTH_END, 0, NORTH_END, -11.65, 13, -11.65, 13, -24.31, SOUTH_END + .04, -24.23];
 function cheese(hi: boolean, glass: Geo | null): Geo {
-  const g = new Geo(), f = Face.from(0, 0, 11.09, 0), p = CHEESE, kind = shopGlass([1.2, 1.8], street(p, 3));
+  const g = new Geo(), f = Face.from(0, 0, NORTH_END, 0), p = CHEESE, kind = shopGlass([1.2, 1.8], street(p, 3));
   hull(g, GC, 7.35, { side: russet, skip: [1], dip: .62 });
   corner(g, glass, f, hi, kind);
-  shopfront(g, glass, f, { u0: 0, u1: GU, top: 3.83, floor: p.floor, wall: FACE, inner: SF.pale, frame: L.alu, kind, bays: [{ k: 'pane', u0: 0.35, u1: 2.2, v0: 0.62, v1: 2.75, rows: [1.55] }, { k: 'door', u0: 2.45, u1: 3.45, v1: 2.75, leaf: 2.25, hinge: 'r' }, { k: 'pane', u0: 3.7, u1: 5.45, v0: 0.62, v1: 2.75, rows: [1.55] }] });
+  shopfront(g, glass, f, { u0: SOUTH_END, u1: GU, top: 4.253, floor: p.floor, wall: FACE, inner: SF.pale, frame: SF.iron, kind, bays: [{ k: 'pane', u0: -.695, u1: 2.2, v0: .691, v1: 3.005, rows: [1.596], cols: [.919] }, { k: 'door', u0: 2.364, u1: 3.536, v1: 3.005, leaf: 2.294, hinge: 'r' }, { k: 'pane', u0: 3.755, u1: 6.47, v0: .691, v1: 3.005, rows: [1.596], cols: [1.865] }] });
   if (!hi) return clean(g);
-  // sheets of paper in the left window, squares of blue and yellow on the right one
-  for (const [u, v, w, h, q] of [[0.45, 2.22, 0.5, 0.42, LEMON], [1.05, 2.25, 0.42, 0.38, SF.paper], [1.58, 2.22, 0.5, 0.42, RED]] as const) { g.use(q); slab(g, f, u, v, u + w, v + h, -0.076, -0.072); g.use(q === RED ? SF.paper : SF.ink); if (hi) for (let i = 0; i < 3; i++) slab(g, f, u + 0.05, v + h - 0.12 - i * 0.1, u + w - 0.05 - (i % 2) * 0.1, v + h - 0.075 - i * 0.1, -0.072, -0.07); } for (let i = 0; i < 8; i++) { g.use(i % 2 ? BLUE : LEMON); slab(g, f, 3.78 + i * 0.2, 2.44, 3.96 + i * 0.2, 2.62, -0.076, -0.072); }
+  cheeseWindows(g, f, RIND);
   const ce = 3.0, D = p.room[2]; chamber(g, p.room[0], p.room[1], D, p.floor, ce, { floor: EH.lino, side: SF.pale }); const l = within(p.room[0], p.room[1], D, 'l'); tiles(g, l, 0.3, p.floor + 0.1, 10.4, 2.2, 0.012, SF.white, SF.joint, 0.3); panels(g, [[1.7, -2.2], [1.7, -5], [1.7, -7.8], [4.1, -3.4], [4.1, -6.4], [4.1, -9.4]], ce);
   // the long case: its foot and its top; glass before the cheese
   { const c = Face.from(1.85, -1.3, 1.85, -9.4), n = c.len; g.use(SF.white); slab(g, c, 0, p.floor, n, p.floor + 0.42, -0.75, 0); g.use(SF.steel); slab(g, c, 0, p.floor + 1.18, n, p.floor + 1.22, -0.75, -0.18); slab(g, c, 0, p.floor + 0.42, n, p.floor + 0.46, -0.75, 0.02); g.use(SF.white); slab(g, c.back(-0.75), 0, p.floor, n, p.floor + 0.85, 0, 0.012); for (const u of [0, n - 0.04]) { g.use(SF.steel); slab(g, c, u, p.floor + 0.46, u + 0.04, p.floor + 1.2, -0.75, -0.02); } if (glass) { glass.use(kind); const a = p.floor + 0.46, b = p.floor + 1.2; glass.quad(c.p(0, a, 0), c.p(n, a, 0), c.p(n, b, -0.18), c.p(0, b, -0.18), [[0, 0], [6, 0], [6, 1], [0, 1]]); } g.use(SF.tube); slab(g, c, 0.1, p.floor + 1.165, n - 0.1, p.floor + 1.178, -0.4, -0.35); }
@@ -111,13 +110,13 @@ function cheeseRoom(fine: boolean): Geo {
   // wedges and wheels: in the case, on it, on the shelves behind it
   const wheel = (x: number, v: number, z: number, q: number, t: number, mat: number): void => { g.use(mat).cylinder([x, v, z], [x, v + t, z], q, q, fine ? 16 : 8); }, wedge = (x: number, v: number, z: number, s: number, t: number, a: number, mat: number, rind: number): void => { const c = (k: number): V3 => [x + Math.cos(a + k) * s, 0, z + Math.sin(a + k) * s], o: V3 = [x, 0, z], up = (q: V3, e: number): V3 => [q[0], v + e, q[2]], A = c(0), B = c(0.55); g.use(mat); g.face3(up(o, t), up(B, t), up(A, t)); g.quad(up(o, 0), up(A, 0), up(A, t), up(o, t)); g.quad(up(B, 0), up(o, 0), up(o, t), up(B, t)); g.quad(up(A, t), up(A, 0), up(o, 0), up(o, t)); g.quad(up(o, t), up(o, 0), up(B, 0), up(B, t)); g.use(rind).quad2(up(A, 0), up(B, 0), up(B, t), up(A, t)); };
   for (let i = 0; i < 24; i++) { const z = -1.55 - i * 0.32; for (const [x, v] of [[1.68, 0.48], [1.38, 0.62], [1.64, 0.86]] as const) { const k = h(i, x * 10), q = Math.floor(h(i, v * 7) * 3), t = 0.07 + 0.05 * k; if (v > 0.8) { g.use(SF.steel).box(x, y + v - 0.006, z, 0.24, 0.008, 0.29); } if (k < 0.34) wheel(x, y + v, z, 0.11, t, RIND[q]!); else { wedge(x - 0.08, y + v, z + 0.06, 0.22, t, -0.5, RIND[q]!, RIND[(q + 3) % 5]!); if (fine) wedge(x - 0.06, y + v, z - 0.09, 0.19, t * 0.9, -0.3, RIND[(q + 2) % 3]!, RIND[4]!); } if (fine) { g.use(SF.paper); g.box(x + 0.1, y + v + 0.05, z, 0.004, 0.06, 0.1); } } if (i % 3 !== 1 && (z > -2.8 || z < -3.5)) wheel(1.32, y + 1.225, z, 0.12, 0.09 + 0.05 * h(i, 5), RIND[Math.floor(h(i, 9) * 5)]!); }
-  shelves(g, l, 0.6, 9.6, [y + 1.35, y + 1.75, y + 2.15], 0.32, SF.steel); for (let i = 0; i < 32; i++) for (const v of [1.35, 1.75, 2.15]) if (h(i, v) > 0.16) wheel(0.25 + 0.17, y + v, -0.95 - i * 0.275, 0.115, 0.1 + 0.16 * h(i, v * 3), RIND[Math.floor(h(i, v * 5) * 5)]!);
+  shelves(g, l, 0.6, 9.6, [y + 1.35, y + 1.75, y + 2.15], 0.32, SF.steel); for (let i = 0; i < 32; i++) for (const v of [1.35, 1.75, 2.15]) if (h(i, v) > 0.16) wheel(p.room[0] + .17, y + v, -0.95 - i * 0.275, 0.115, 0.1 + 0.16 * h(i, v * 3), RIND[Math.floor(h(i, v * 5) * 5)]!);
   // cheeses on strings under the ceiling, baskets with crackers in the middle, fridges on the right
   g.use(SF.iron).cylinder([1.55, 2.62, -1.4], [1.55, 2.62, -9.2], 0.012, 0.012, 6); for (let i = 0; i < 20; i++) { const z = -1.6 - i * 0.39, q = 0.05 + 0.02 * h(i, 2); g.use(SF.kraft); beam(g, [1.55, 2.62, z], [1.55, 2.5, z], 0.005); g.use(RIND[i % 3]!).ellipsoid([1.55, 2.44 - q, z], [q, q * 1.5, q], fine ? 9 : 6, fine ? 6 : 4); }
   for (let i = 0; i < 4; i++) cooler(g, r, D - 0.2 - 2.3 - i * 1.15, y, 1.1, 2.0, i % 2 ? RIND : [SF.card, SF.white, LEMON], fine, i + 20, true); cooler(g, b, 2.6, y, 1.3, 1.9, SOFT, fine, 31); g.use(SF.dark); g.box(1.35, y + 1.34, -3.55, 0.24, 0.24, 0.3); g.use(SF.steel); g.box(1.35, y + 1.29, -2.75, 0.3, 0.14, 0.34);
   at(g, 4.0, y, -8.6, 0, (q) => { q.use(SF.oak).box(0, 0.36, 0, 0.8, 0.72, 1.8); for (let i = 0; i < 18; i++) { q.use([SF.card, SF.kraft, RED, LEMON][i % 4]!); q.box(-0.24 + (i % 3) * 0.24, 0.72 + 0.09, -0.72 + Math.floor(i / 3) * 0.28, 0.18, 0.18, 0.22); } }); menuBoard(g, l, 2.6, y + 2.32, 4.6, y + 2.74, { ground: BLUE, ink: LEMON, frame: SF.white, title: 'CUT TO ORDER', far: !fine, rows: [['CHEDDAR   GOUDA   BRIE', '']] }); void lerp; void box; return g;
 }
 export const cheesePlace: LandmarkDef = {
-  id: 'global-cheese', name: 'Global Cheese', blurb: 'Cheese from many countries, cut from the wheel, in Kensington Market.', ...frame(CHEESE), clear: [frame(CHEESE).out([0.3, -0.3, 10.8, -0.3, 10.8, -11.4, 6.6, -11.4, 6.6, -24, 0.4, -24])], view: before(CHEESE, 3.4, 8),
+  id: 'global-cheese', name: 'Global Cheese', blurb: 'Cheese from many countries, cut from the wheel, in Kensington Market.', ...frame(CHEESE), clear: [frame(CHEESE).out([-.91, -.3, 16.9, -.3, 16.9, -11.4, 12.77, -11.4, 12.77, -24, -.89, -24])], view: before(CHEESE, 3.4, 8),
   build() { const glass = new Geo(); return whole(CHEESE, glass, cheeseRoom, cheese, GC, { id: 'gc', lights: [lamp(2.9, 2.7, -2.4, 7, 7, [1, 0.95, 0.86]), lamp(2.9, 2.7, -7.0, 7, 7, [1, 0.95, 0.86])] }); },
 };

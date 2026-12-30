@@ -6,14 +6,7 @@ const milk = '#f4efe3', ink = '#212125', yellow = '#efc543', cream = '#e4d5b0';
 const board: Art = { paper: '#4a3831', motif: 'wood' };
 
 export function baldwin(m: Survey) {
-  // The corner is an existing walk-in landmark. Its geometry, including the
-  // two side entrances, is in market-corner.ts. Keep the city index in step.
-  m.at('13 37', -1281.4, -1269.3, 'Global Cheese');
-  m.fill('10 13', 'w414727963', -1281.3, -1271.8, ['Blissie', 'fashion', 'gifts'], [5.73, 7.48, 'Kensary']);
-  m.at('10 13', -1281.3, -1275.5, 'Kensary', ['Love, Calista', 'fashion', 'gifts']);
-  m.at('10 13', -1284.1, -1277.4, 'Kensary', ['Love, Calista', 'fashion', 'gifts']);
-  m.fill('12 13 15', 'w414727963', -1287.1, -1277.5, ['Laya Skye Jewelry', 'jewelry', 'jewelry'], [5.45, 11.45]);
-
+  // South-west corner in market-block.ts and landmarks/market-corner.ts.
   // North side of Baldwin, looking towards the shopfronts. Left to right.
   {
     const s = m.at('10 11 15', -1296.1, -1289.7, 'Cheese Magic');

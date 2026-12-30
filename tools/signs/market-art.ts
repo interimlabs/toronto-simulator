@@ -99,7 +99,7 @@ async function svg(a: Art, w: number, h: number): Promise<Buffer> {
     case 'top':
       // A small spinning top between the two lines of lettering. Keep the
       // spire and the green and cream ribbons legible in an oblique view.
-      body.push(`<g transform="translate(${w*.45} ${h*.243}) scale(${h*.0086}) rotate(12 0 35)">
+      body.push(`<g transform="translate(${w*.45} ${h*.243}) scale(${h*.0069}) rotate(12 0 35)">
         <path fill="#f2e2be" d="M-5 0h10v8h7l5 9Q34 20 23 37L2 70l-4 6-4-8-18-29Q-33 19-15 16l5-8h5Z"/>
         <path fill="#23563d" d="M-24 22Q-8 13 21 21L23 26Q-3 21-24 28ZM-20 37Q0 28 20 35L17 40Q0 35-16 43ZM-12 51Q-5 45 12 45L8 50Q1 50-8 56Z"/>
         <path fill="#fffaf2" d="M-18 28Q-12 25 0 24L-11 33-18 35ZM-5 9h11v5h-11Z"/></g>`);

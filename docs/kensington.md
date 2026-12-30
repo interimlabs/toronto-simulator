@@ -35,7 +35,7 @@ The [measurement register](kensington-heights.csv) indexes **121 street faces on
 
 ## How to read the measurements
 
-1. Identify the building and the edge in the simulator. Retain the perimeter, holes and frontage edge numbers for the original buildings. Use existing cadastral-scale outlines and, where the original geometry ends, the City's 2025 building parts and 2026 roof geometry. A `w` identifier can appear on several rendered volumes. A `city:` key identifies a new volume. Coordinates are the simulator's local metres, X east and Z south.
+1. Identify the building and the edge in the simulator. Retain holes and frontage edge numbers. Keep the original perimeter except for the four volumes at 76–80 Kensington described below. Use existing cadastral-scale outlines and, where the original geometry ends, the City's 2025 building parts and 2026 roof geometry. A `w` identifier can appear on several rendered volumes. A `city:` key identifies a new volume. Coordinates are the simulator's local metres, X east and Z south.
 2. Locate party walls, steps, parapets, repeated bays and cornices in views from both directions. Subdivide the available edge along its actual tangent. The floor height, sill height, awning depth and window widths are estimates from relative proportions. Do not infer centimetre accuracy from the numeric precision required to join adjacent meshes.
 3. [Sample the City roof surfaces](../tools/data/market-heights.ts) separately. At 10%, 30%, 50%, 70% and 90% of each face width, step 0.55, 1.5, 3.2, 5.6 and 9.3 metres back from the front. For each point, select the highest covering roof plane above local grade, excluding holes. Each `city_roof_at_…` column reports the median of the available heights at that depth. A blank means no measurement. The first transect also reports sample count, vertical range and the intersected City model IDs.
 4. Compare those samples with what is visible in the street. A shared city roof may span several different shop heights. For example the 15.50 m surface at Global Cheese extends over the much lower pizza storefronts. The front edge, parapet, setback and rear ridge are different measurements. Preserve visible differences and flag discrepancies. Do not stretch a row to match a grouped roof.
@@ -52,11 +52,26 @@ The [measurement register](kensington-heights.csv) indexes **121 street faces on
 | consistent flat | The first median and wall height agree within 0.08 m. This tests internal consistency only. |
 | photo estimate | Other fronts with an estimated wall height. |
 
+### Calibrating the corner at 76–80 Kensington
+
+K13 shows the block from across the intersection on 2 September 2026. K18 and K19 check it from the south. K10 and K12 show the return along Baldwin. In K13 the cheese shop, the teal shop and the pink corner form one continuous run. The old 11.09 m corner stopped short of the cheese shop's south party wall. Three narrow, separately extruded strips intervened in the model.
+
+[Assemble the corner](../tools/data/market-block.ts) by keeping the Baldwin corner and the south property edge fixed. This gives an 18.28 m run on Kensington and 11.65 m on Baldwin. The three strips now end at the rear wall. They keep their west returns and record indices. The footprint, shop intervals, landmark mesh, door and queue change together. The six-centimetre sill is an estimate. A five-centimetre rise in this simulator is treated as paint on the pavement during the collision bake. Test the path on foot, including the way back, and ensure the windows still stop the walker.
+
+For a repeatable estimate of proportions, view the whole K13 frame at **1,040 × 693**. For a line with endpoints `a`, `b` and vanishing point `v`, the fraction along the physical edge at screen position `x` is `(x − a)(b − v) / ((b − a)(x − v))`. Use horizontal pixel coordinates along each edge. The vanishing points come from extending parallel features on the same wall, including the cornice and shop boards.
+
+| Edge and image anchors | Observed horizontal positions | Inferred positions in the model |
+| --- | --- | --- |
+| Kensington from south to north, 206 → 611, v ≈ −403 | 333, 421, 480 | Division at 7.90 m, second division at 11.94 m, upper return at 14.20 m |
+| Baldwin from the corner west, 611 → 862, v ≈ 1,460 | 780 | Jewellery shop starts about 6.88 m from the corner |
+
+These are fractions of assumed lengths. They depend on the chosen endpoints, lens and estimated vanishing points. The shop register gives the usable sign and window span inside the outer piers, so Global Cheese occupies 7.72 m of its 7.90 m bay. Openings, roller shades, lintels, bulkheads, small transoms, display shelves and colour choices use K13 and the closer July view K37. The display items are representative. The historic counter and queue are retained as a group with their entrance. The other corner storefronts are window displays with abbreviated interiors.
+
 ### Street sections
 
 The [street register](kensington-streets.csv) measures the **simulator's existing geometry**. For each front, [the section tool](../tools/data/market-sections.ts) casts a ray from the wall centre along its outward normal. It locates the first matching street centreline and intersects the road polygon on either side, including the holes enclosing city blocks. It stores the wall-to-kerb distance, full road cut and nominal width on the road graph. The first distance includes private setbacks, patios, planting, steps and street furniture. It does not measure clear walking width. An oblique section is longer than the perpendicular road width.
 
-Of 121 faces, 107 yield regular sections. The median of the regular road cuts is 7.36 m on Augusta (56), 6.16 m on Kensington (31) and 5.51 m on Baldwin (20). Five lie on a transition, three are oblique, one has no clean pair of kerbs and five face another street or a diagonal. Repeated units along one block give it more weight. These are sample medians in the model.
+Of 121 faces, 107 yield regular sections. The median of the regular road cuts is 7.36 m on Augusta (56), 6.16 m on Kensington (31) and 5.52 m on Baldwin (20). Five lie on a transition, three are oblique, one has no clean pair of kerbs and five face another street or a diagonal. Repeated units along one block give it more weight. These are sample medians in the model.
 
 The tool flags an oblique angle above roughly 12°, a width transition above 0.25 m after projection, and missing kerbs. Side walls and severe diagonals may have no result. These numbers are a list of places to check on site. They must be compared with independent measurements before using the model to allocate road space.
 
@@ -89,9 +104,11 @@ To compare cameras, use [kensington-views.ts](../tools/kensington-views.ts) with
 ```sh
 # In another terminal with the dev server running
 bun tools/kensington-views.ts --port 3000 --out /tmp/market-views --walk corner corner-west butcher butterfly-42 garden-car
+# Approximate reference angles, e.g. the view of the two faces of K13.
+bun tools/kensington-views.ts --out /tmp/market-study --w 1440 --h 960 --across 60.74 k13 k11 k24
 ```
 
-The walk check verifies the starting mode, weather, clock and position, and tests all the listed ground positions for standing clearance. Matched cameras use the same world pose and hour. People, parked vehicles and shadows can vary. Compare the fixed features at the same distance. Test oblique views as well as frontal shots to catch floating signs and slivers of old walls.
+The walk check verifies the starting mode, weather, clock and position, tests all the listed ground positions for standing clearance and exercises the player collision system from the sidewalk to the cheese counter and back. The optional `--across` value gives a horizontal field of view in degrees for that capture session. It leaves the game defaults alone. Camera angles labelled with a photo ID estimate the viewpoint and may differ in height, lens, season and lighting. Matched cameras use the same world pose and hour. People, parked vehicles and shadows can vary. Compare the fixed features at the same distance. Test oblique views as well as frontal shots to catch floating signs and slivers of old walls.
 
 ## Next accuracy pass
 

@@ -1,9 +1,9 @@
 shop_id,unit,wall id,edge,street,x_m,z_m,normal_x,normal_z,model_front_m,model_wall_to_kerb_m,model_road_cut_m,model_nominal_road_m,section
-3866,Global Cheese,w414727963,4,Kensington Avenue,-1281.36,-1269.25,0.99990,0.01443,5.55,3.16,6.24,6.10,regular
-4108,Blissie,w414727963,4,Kensington Avenue,-1281.30,-1272.90,0.99990,0.01443,1.75,3.17,6.26,6.10,regular
-3867,"Love, Calista",w414727963,4,Kensington Avenue,-1281.27,-1275.49,0.99990,0.01443,3.43,3.18,6.32,6.10,regular
-3868,"Love, Calista",w414727963,5,Baldwin Street,-1284.14,-1277.43,0.01459,-0.99989,5.10,3.64,5.51,5.50,regular
-4109,Laya Skye Jewelry,w414727963,5,Baldwin Street,-1289.69,-1277.51,0.01459,-0.99989,6.00,3.66,5.52,5.50,regular
+3866,Global Cheese,w414727963,4,Kensington Avenue,-1281.47,-1263.15,0.99987,0.01586,7.72,3.17,6.22,6.10,regular
+4108,Blissie,w414727963,4,Kensington Avenue,-1281.37,-1269.03,0.99987,0.01586,4.04,3.17,6.24,6.10,regular
+3867,"Love, Calista",w414727963,4,Kensington Avenue,-1281.29,-1274.13,0.99987,0.01586,6.16,3.18,6.26,6.10,regular
+3868,"Love, Calista",w414727963,5,Baldwin Street,-1284.85,-1277.44,0.01459,-0.99989,6.53,3.64,5.51,5.50,regular
+4109,Laya Skye Jewelry,w414727963,5,Baldwin Street,-1290.40,-1277.52,0.01459,-0.99989,4.57,3.66,5.52,5.50,regular
 3641,Cheese Magic,w414728054,1,Baldwin Street,-1296.07,-1289.75,-0.00887,0.99996,4.58,2.94,5.53,5.50,regular
 3642,Coal And Curry,w414728054,1,Baldwin Street,-1291.12,-1289.70,-0.00887,0.99996,5.32,2.99,5.52,5.50,regular
 3643,Tacos 101,w414728054,1,Baldwin Street,-1286.39,-1289.66,-0.00887,0.99996,4.15,3.03,5.51,5.50,regular

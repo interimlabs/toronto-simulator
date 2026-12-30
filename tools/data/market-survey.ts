@@ -21,6 +21,7 @@ import { southAugusta } from './market-dundas.ts';
 import { collective } from './market-collective.ts';
 import { kensington } from './market-kensington.ts';
 import { augusta, oxford } from './market-augusta.ts';
+import { assembleCorner } from './market-block.ts';
 import { baldwin } from './market-baldwin.ts';
 
 const root = resolve(import.meta.dir, '../../public');
@@ -30,6 +31,7 @@ const city: BuildingsFile = await Bun.file(cityPath).json(), signs: SignsFile = 
 const extras: ExtrasFile = await Bun.file(extrasPath).json();
 if (!signs.rects || !signs.parts || !signs.ranks || signs.stamp !== shopStamp(city)) throw new Error('Rebuild the shop signage before applying the survey.');
 const survey = new Survey(city, signs);
+assembleCorner(survey, city);
 baldwin(survey);
 augusta(survey);
 kensington(survey);
@@ -135,7 +137,7 @@ for (const [name, x, z, w, reach, umbrella] of [
 // Do not discard street trees or change the neighbours' doorways.
 const homesPath = resolve(root, 'data/homes.json');
 const homes: HomesFile = await Bun.file(homesPath).json();
-const replaced = fronts.filter(f => f.shop.name === 'Fu-Kien Society of Ontario' ||
+const replaced = fronts.filter(f => f.shop.name === 'Global Cheese' || f.shop.name === 'Fu-Kien Society of Ontario' ||
   f.shop.name === 'Dolce Gelato' || f.shop.name === 'Augusta Coffee Bar' || f.shop.name === 'Okay Maguey' ||
   f.shop.name === 'Segovia Foods' || f.shop.name === 'Dentist' || f.shop.name === 'Daniel Safety Workwear' ||
   (f.shop.name === 'Kensington Fruit Market' && f.shop.e === 3));
@@ -156,6 +158,8 @@ homes.beds.push([3, 0, -1377.51, -1130.93, -1377.53, -1126.98, -1376.15, -1126.9
 for (const id of ['cart_black', 'cart_green', 'cart_blue'])
   extras.things[id] = extras.things[id]!.filter(([x, , z]) => !atHall(x!, z!));
 
+// The old service alley is inside the new survey's store room.
+extras.things.cart_black = extras.things.cart_black!.filter(([x, , z]) => Math.hypot(x! + 1282.13, z! + 1265.94) > .1);
 // One procedural fruit mural was placed across the display window of 226
 // Augusta while its wall was marked vacant. Do not change the mural atlas or
 // any of the side-wall paintings. Also clear the blank primer over the

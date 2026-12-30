@@ -27,11 +27,8 @@ const produce = (s: Front, bays: Sash[], door: number, width: number) => {
 
 export function kensington(m: Survey) {
   // K19 and K22. Each of these short edges is a separate city part.
-  // They belong to the adjoining masonry, not six extra tenant bays.
+  // Extend across the last pier before the cheese shop. See also market-block.ts.
   m.pier('w414728016', -1281.55, -1258.3, 3.94, 7.51, 3.866, '#78563c');
-  m.pier('w414728007', -1281.51, -1260.22, 3.232, 7.69, 3.628, '#b39876');
-  m.pier('w414728007', -1281.43, -1262.13, 3.232, 7.69, 3.628, '#b39876');
-  m.pier('w414728002', -1281.41, -1264.13, 3.232, 7.69, 3.628, '#b39876');
   m.pier('w264857475', -1282.05, -1236.52, 4.445, 10.437, 3.647, '#774a32');
   m.pier('w414728018', -1282.2, -1222.47, 4.065, 11.99, 1.673, '#8a4937');
   {
@@ -88,8 +85,9 @@ export function kensington(m: Survey) {
     s.glass('#292b27', { sill: .488, pane: 1.34, base: '#568a8a' });
     s.upper('umber', 'bronze', 'bronze', 3.694, 7.515, [[.509, 2.328, 4.566, 6.401, 1, 25, 22]]);
     s.cooler(-.637, 4.578, .638);
-    s.slab('bronze', 3.41, .783, s.w + .17);
-    s.awning('#48b7bb', 3.735, .956, 1.448, { valance: .245, width: s.w + .163 });
+    s.slab('bronze', 3.41, .783, s.w + 1.838, .823);
+    s.awning('#48b7bb', 3.735, .956, 1.448, { valance: .245, width: s.w + 1.838, along: .823 });
+    s.slab('teal', 1.686, 2.916, .131, 3.374, .034, .128);
   }
   // A narrow yellow entrance on the right, a dark clothing bay on the left.
   {

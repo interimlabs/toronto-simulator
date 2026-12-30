@@ -3,6 +3,14 @@ import { resolve } from 'node:path';
 import { Kit } from '../src/models/props/kit.ts';
 import { mk_boxwood, mk_denim, mk_garden_car, mk_market_letters, mk_linen, mk_pavement, mk_spiral, mk_windowbox } from '../src/models/props/market.ts';
 import type { PatiosFile } from '../src/shared/patios-types.ts';
+import { between } from './data/market-block.ts';
+import { CHEESE, eatery } from '../src/shared/eateries.ts';
+import { CHEESE_EDGE, SOUTH_END, NORTH_END } from '../src/models/landmarks/market-corner.ts';
+import { frame } from '../src/models/landmarks/eatery-house.ts';
+import { cheesePlace } from '../src/models/landmarks/food-chinatown.ts';
+import { Collider } from '../src/app/collide.ts';
+import { K } from '../src/world/ground.ts';
+import { Footholds, seen } from '../src/world/footholds.ts';
 import { streetSection } from './data/market-sections.ts';
 import { transects } from './data/market-heights.ts';
 import { shopSteps } from '../src/app/shop-steps.ts';
@@ -250,4 +258,92 @@ test('the two short terraces keep both door approaches clear in summer and rain'
     const deck = patios.solid.find(p => p[0]! < x && p[4]! > x && p[1]! < z && p[3]! > z)!;
     expect(deck[3]! + .115).toBeLessThan(door.z - door.width / 2);
   }
+});
+
+test('both street faces of 76–80 Kensington follow the K13 perspective construction', () => {
+  const q = city.shops.find(v => v.name === 'Global Cheese')!;
+  const front = city.shops.filter(v => v.b === q.b).sort((a, b) => a.e - b.e || a.u0 - b.u0);
+  const b = city.buildings[q.b]!, r = b.outer;
+  expect(b.osm).toBe('w414727963');
+  expect(front.map(v => v.name)).toEqual(['Global Cheese', 'Blissie', 'Love, Calista', 'Love, Calista', 'Laya Skye Jewelry']);
+  const width = Math.hypot(r[8]! - r[10]!, r[9]! - r[11]!);
+  const depth = Math.hypot(r[10]! - r[0]!, r[11]! - r[1]!);
+  expect(Math.abs(width - NORTH_END + SOUTH_END)).toBeLessThan(.004);
+  expect(CHEESE_EDGE - SOUTH_END).toBeCloseTo(q.u1, 4);
+  for (const [i, x] of [[0, 333], [1, 421], [3, 780]] as const) {
+    const d = i === 3 ? depth * between(x, 611, 862, 1460) : width * between(x, 206, 611, -403);
+    expect(Math.abs(front[i]!.u1 - d)).toBeLessThan(.035);
+    expect(front[i]!.u1).toBe(front[i + 1]!.u0);
+  }
+  const corners = frame(CHEESE).out([SOUTH_END, 0, NORTH_END, 0, NORTH_END, -11.65]);
+  for (const [i, v] of [...r.slice(8), r[0]!, r[1]!].entries()) expect(Math.abs(corners[i]! - v)).toBeLessThan(.021);
+  // The rear roof strips may meet the long wall but cannot project to the street.
+  const rear = city.buildings.filter(v => v.bare && ['w414728007', 'w414728002'].includes(v.osm ?? '')
+    && [-1312.92, -1309.01, -1308.98].includes(v.outer[0]!)).sort((a, b) => b.outer[5]! - a.outer[5]!);
+  expect(rear.length).toBe(3);
+  for (const [i, part] of rear.entries()) {
+    const near = i === 0 ? r.slice(6, 8) : rear[i - 1]!.outer.slice(6);
+    expect(part.outer.slice(4, 6)).toEqual(near);
+    for (const j of [4, 6]) {
+      const x = r[6]! + (part.outer[j + 1]! - r[7]!) * (r[4]! - r[6]!) / (r[5]! - r[7]!);
+      expect(Math.abs(x - part.outer[j]!)).toBeLessThan(.06);
+    }
+  }
+});
+
+test('the Global Cheese doorway, queue, crew and serving counter use the amended wall', () => {
+  const place = eatery(CHEESE), f = frame(CHEESE);
+  const q = city.shops.find(v => v.name === 'Global Cheese')!;
+  const edge = frontOf(city.buildings[q.b]!, q);
+  const [x, z] = place.door.at;
+  const along = (x - edge.x) * edge.tx + (z - edge.z) * edge.tz;
+  const out = (x - edge.x) * edge.nx + (z - edge.z) * edge.nz;
+  expect(Math.abs(along)).toBeLessThan(.02);
+  expect(out).toBeCloseTo(-.35, 2);
+  expect(place.door.out[0]).toBeCloseTo(edge.nx, 4);
+  expect(place.door.out[1]).toBeCloseTo(edge.nz, 4);
+  const [left, right, depth] = CHEESE.room;
+  for (const [a, b] of [...place.crew, [place.counter[0], place.counter[2]] as const]) {
+    const [u, d] = f.into([a, b]);
+    expect(u! > left && u! < right && d! > -depth && d! < 0).toBeTrue();
+  }
+  for (const path of [place.line, place.exit]) {
+    const pts = path.map(([x, z]) => f.into([x, z]));
+    const i = pts.findIndex(p => p[1]! >= 0);
+    expect(i).toBeGreaterThan(0);
+    const a = pts[i - 1]!, b = pts[i]!;
+    const t = a[1]! / (a[1]! - b[1]!);
+    const u = a[0]! + t * (b[0]! - a[0]!);
+    expect(Math.abs(u - CHEESE.door.at[0])).toBeLessThan(.21);
+  }
+});
+
+test('the packed floor carries a walker from the sidewalk to the cheese counter and back, solid at both display windows', async () => {
+  const mesh = cheesePlace.build(), mark = seen(cheesePlace, mesh);
+  const raw = await Bun.file(resolve(import.meta.dir, '../public/data/footholds.bin')).arrayBuffer();
+  const ground = new Collider(() => K.Walk);
+  ground.holds = new Footholds(Bun.gunzipSync(raw).slice().buffer as ArrayBuffer, [mark]);
+  for (const ring of mesh.solid) ground.ring(ring, true);
+  const f = frame(CHEESE), [nx, nz] = eatery(CHEESE).door.out;
+  function approach(u: number) {
+    const p = f.out([u, 1.2]);
+    let x = p[0]!, z = p[1]!, y = ground.ground(x, z);
+    const leg = (sign: number) => {
+      for (let j = 0; j < 42; ++j) {
+        [x, z] = ground.move(x, z, .1 * sign * nx, .1 * sign * nz, .32, y + .42, y);
+        y = ground.floor(x, z, y, .42);
+        expect(Number.isFinite(x + z + y)).toBeTrue();
+      }
+      return { depth: f.into([x, z])[1]!, y };
+    };
+    return [leg(-1), leg(1)] as const;
+  }
+  for (const offset of [-.12, 0, .12]) {
+    const [inside, outside] = approach(CHEESE.door.at[0] + offset);
+    expect(inside.depth).toBeLessThan(-2.85);
+    expect(inside.y).toBeCloseTo(CHEESE.floor, 2);
+    expect(outside.depth).toBeGreaterThan(1.1);
+    expect(outside.y).toBeCloseTo(CURB_H, 2);
+  }
+  for (const x of [.3, 4.33]) expect(approach(x)[0].depth).toBeGreaterThan(-.1);
 });
