@@ -1,0 +1,58 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kensington • Location picker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#173c32;font:15px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif}header{background:#123d33;color:white;padding:30px 5vw}main{margin:auto;width:90%;max-width:1500px;display:grid;grid-template-columns:1fr 310px;gap:30px}h1{font-size:clamp(38px,5vw,78px);line-height:1;letter-spacing:-.06em;margin:12px 0}small,.tag{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:750}header small{color:#ffda68}header p{margin-bottom:0;color:#d9ebe2}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #bccbc4;padding:10px;border-radius:7px;max-width:100%}button,select,label{cursor:pointer}button:hover{border-color:#184d40;background:#e6ede8}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #db873b}#filters{background:#f6f4ed;position:sticky;top:0;padding:18px 0 10px;z-index:1;border-bottom:1px solid #ced3cb}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}#q{flex:1;min-width:150px}#found{margin-right:auto;font-size:13px}#filters .row+.row{margin-top:8px}#filters button{font-size:13px;padding:5px 10px}aside{position:sticky;top:10px;align-self:start;padding:17px;background:#e5eee5;border-radius:12px;margin-top:18px;max-height:96vh;overflow:auto}h2{font-size:24px;margin:23px 0 12px;letter-spacing:-.035em}aside h2{margin:0 0 5px}aside p,details,p.hint{font-size:13px}textarea{width:100%;font-size:13px;line-height:1.45;resize:vertical}#brief{height:30vh}#copy{background:#ffda68;border-color:#e1b840;font-weight:700;flex:1}#msg{min-height:20px;font-size:13px}#grid{padding-bottom:90px}.group{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:6px}.item{border:1px solid #dfdfd6;border-radius:8px;background:#fff;display:flex;align-items:center}.item:has(:checked){background:#fff4cb;border-color:#d8ac3a}.item label{display:flex;align-items:center;gap:11px;flex:1;padding:12px 8px}.item span span{display:block;font-size:12px;color:#51645d;margin-top:3px}input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:#145343}.star{border:0;background:transparent;font-size:23px;padding:9px;color:#687e75}.star[aria-pressed=true]{color:#99520c}.n{font-weight:400;color:#677971;font-size:15px;margin-left:8px}summary{cursor:pointer;font-weight:bold}details{margin:12px 0}a{color:inherit}#jump{display:none}section{min-width:0}body{scroll-behavior:smooth}@media(max-width:880px){main{display:block}aside{position:static;max-height:none;margin-bottom:80px}#grid{padding-bottom:10px}#jump{display:block;position:fixed;bottom:10px;right:5%;background:#ffda68;padding:12px 18px;border-radius:25px;font-weight:700;z-index:3}#filters{position:static}select{max-width:47%}}
+</style>
+<header><small>Experiment 01 &nbsp; / &nbsp; Location scouting</small><h1>Kensington Market</h1><p>Check a place to get it in frame. Give it a ★ for a close-up or a longer hold.</p></header>
+<main><section><div id=filters><div class=row><input id=q type=search aria-label="Search" placeholder="Find a place or street…"><select id=street aria-label=Street><option value="">All streets</option></select><select id=cat aria-label=Category><option value="">All categories</option><option>All food & drink</option></select><select id=src aria-label=Source><option value="">All sources</option><option>Survey</option><option>Directory</option><option>Scout</option></select></div>
+<div class=row><span id=found></span><button id=chosen>Selected only</button><button id=all>Check visible</button><button id=reset>Reset filters</button></div></div>
+<details><summary>How to read the locations</summary><p><b>Survey</b> means a frontage in our three-street model survey. <b>Directory</b> means a candidate from the simulator’s December 2026 business data, including perimeter blocks. <b>Scout</b> means an extra location or camera idea to check. These are location leads. Verify current tenancy, shared addresses, corners and sightlines before filming. Some storefronts may have changed. Coverage of College and side streets is partial.</p>
+<p>Sources include the project survey, City of Toronto open data, Overture Maps and <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Further reading from <a href="https://www.destinationtoronto.com/leisure-blog/post/kensington-market-history">Destination Toronto</a> and its <a href="https://www.destinationtoronto.com/leisure-blog/post/iconic-kensington-market-food">food guide</a>.</p></details>
+<div id=grid></div></section>
+<aside id=panel><small>Camera brief</small><h2 id=count></h2><div class=row><button id=route>Add proposed stops</button><button id=clear>Clear</button></div><p><label for=notes>Missing places or framing notes</label></p><textarea id=notes rows=3 placeholder="One per line, with a street if known"></textarea><p><label for=brief>Paste this list back into chat</label></p><textarea id=brief readonly></textarea><div class=row><button id=copy>Copy list</button><button id=save>Save .txt</button></div><div id=msg role=status></div><p id=local></p></aside></main><a id=jump href="#panel">My list</a>
+<script>
+const data=DATAHERE, $=x=>document.getElementById(x), key='kensington-layout-01';
+let picks={},visible=[],only=false;
+try{const old=JSON.parse(localStorage.getItem(key)||'{}');picks=old.picks||{};$('notes').value=old.notes||''}catch{}
+const id=r=>r[1]+' / '+r[0],norm=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+for(const [f,i] of [['street',1],['cat',2]])for(const t of new Set(data.map(r=>r[i])))$(f).add(new Option(t,t));
+function update(){
+ const lines=[],selected=data.filter(r=>picks[id(r)]),stars=selected.filter(r=>picks[id(r)]===2).length;
+ $('count').textContent=selected.length+' selected · '+stars+' ★';$('jump').textContent='My list ('+selected.length+')';
+ for(const v of [2,1]){
+ const rows=selected.filter(r=>picks[id(r)]===v);if(!rows.length)continue;
+ lines.push(v===2?'CLOSE-UP / LINGER':'IN FRAME');
+ for(const [n,s,c,m,num] of rows)lines.push('- '+n+' — '+(num?num+' ':'')+s+(m==='Survey'?'':' [check placement]'));
+ lines.push('')}
+ if($('notes').value.trim())lines.push('EXTRA PLACES / NOTES',$('notes').value.trim());
+ $('brief').value=lines.length?'KENSINGTON MARKET — FLIGHT PLAN\n\n'+lines.join('\n').trim():'';
+ $('msg').textContent='';
+ try{localStorage.setItem(key,JSON.stringify({picks,notes:$('notes').value}));$('local').textContent='Saved locally in this browser. Save a text copy before switching devices.'}catch{$('local').textContent='Local storage unavailable. Save a text copy before closing.'}
+}
+function draw(){
+ const q=norm($('q').value),cat=$('cat').value,s=$('street').value,m=$('src').value;
+ visible=data.filter(r=>(!only||picks[id(r)])&&(!s||r[1]===s)&&(!m||r[3]===m)&&(!cat||r[2]===cat||(cat==='All food & drink'&&['Restaurants','Food shops','Cafés & bars'].includes(r[2])))&&norm(r.join(' ')).includes(q));
+ $('found').textContent=visible.length+' of '+data.length+' places';$('chosen').textContent=only?'Show all':'Selected only';
+ const grid=$('grid');grid.replaceChildren();let street,group;
+ if(!visible.length)grid.textContent='No matches. Reset filters or add a place in your notes.';
+ for(const r of visible){
+ const [n,s,c,m,num]=r,k=id(r);
+ if(s!==street){street=s;let h=document.createElement('h2');h.textContent=s;let a=document.createElement('span');a.className='n';a.textContent=visible.filter(t=>t[1]===s).length;h.append(a);group=document.createElement('div');group.className='group';grid.append(h,group)}
+ let row=document.createElement('div');row.className='item';row.innerHTML='<label><input type=checkbox><span><b></b><span></span></span></label><button class=star></button>';
+ row.querySelector('b').textContent=n;row.querySelector('span span').textContent=[num?num+' '+s:'',c,m].filter(Boolean).join(' · ');
+ const box=row.querySelector('input'),star=row.querySelector('button');
+ star.setAttribute('aria-label','Prioritize '+n);
+ function sync(){box.checked=!!picks[k];star.textContent=picks[k]===2?'★':'☆';star.setAttribute('aria-pressed',picks[k]===2)}
+ box.onchange=()=>{if(box.checked)picks[k]=1;else delete picks[k];if(only)draw();else{sync();update()}};
+ star.onclick=()=>{picks[k]=picks[k]===2?1:2;sync();update()};sync();group.append(row)}
+ update()
+}
+for(const x of ['q','cat','src','street'])$(x).oninput=draw;
+$('chosen').onclick=()=>{only=!only;draw()};$('notes').oninput=update;
+$('reset').onclick=()=>{for(const x of ['q','cat','src','street'])$(x).value='';only=false;draw()};
+$('all').onclick=()=>{for(const r of visible)picks[id(r)] ||=1;draw()};
+$('clear').onclick=()=>{if(confirm('Clear all checks and notes?')){picks={};$('notes').value='';only=false;draw()}};
+$('route').onclick=()=>{for(const r of data)if(/^(Lost Gen Vintage|CN Tower|South Augusta|Garden Car|El Trompo|Birria Catrina|Film Café|Augusta & Baldwin|Jimmy.s Coffee|Golden Patty|Tacos 101|Sanagan|Blackbird|Global Cheese|Exile|Kensington Fruit Market|Fresco.s|Grey Gardens)/.test(r[0]))picks[id(r)] ||= /^(Film Café|Sanagan|Exile|CN Tower|Lost Gen Vintage|South Augusta)/.test(r[0])?2:1;draw()};
+$('copy').onclick=async()=>{const t=$('brief');if(!t.value)return;try{await navigator.clipboard.writeText(t.value);$('msg').textContent='Copied'}catch{t.focus();t.select();$('msg').textContent=document.execCommand('copy')?'Copied':'Selected — press ⌘C or Ctrl+C'}};
+$('save').onclick=()=>{if(!$('brief').value)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('brief').value],{type:'text/plain;charset=utf-8'}));a.download='Kensington-picks.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw()
+</script></html>

@@ -12,3 +12,9 @@
 !/plaque.json
 /readyPage.html
 /filmpage-stage.html
+!/scouting/
+/scouting/*
+!/scouting/*.py
+!/scouting/test.mjs
+!/scouting/template.html
+!/scouting/Kensington-Loop.html

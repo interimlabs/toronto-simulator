@@ -80,3 +80,41 @@ bun testRoutes.ts
 Open outputs/Kensington-Routes.html alongside the two MP4 files. A and B switch cameras at the same timecode. Comma and period step one frame. The original proposal is in outputs/Kensington-First-Board.html. The optional scout and audio audition scripts document earlier variations. Some use macOS fonts or intermediate files from the original session.
 
 Keep renders, captures, raw audio, virtual environments and generated review pages local. The directory ignore rules admit source files and the named planning inputs only. The simulator build does not import this experiment.
+
+## One-minute B rushes
+
+The camera follows a single spline from upper Augusta to Baldwin, south on Kensington, across the rooftops and back down Augusta. Two moving sign inserts overlay the continuous take at 16.90–19.55 and 46.25–49.85. The three cuts share the same picture and differ only in the music edit. Cafes follows the original verse, Tower brings forward the skyline line and Scratch calls back to the opening.
+
+With the simulator running at http://127.0.0.1:4188 and this directory as the working directory, use a fresh ignored live/ folder for each take. Keep the original routes/ sign frames from the earlier shoot available. Use the same Python environment as the other studies and install FFmpeg on the path.
+
+~~~sh
+mkdir -p live
+python minute.py tour
+bun live.ts 640
+python tails.py "$LOCAL_MP3"
+python daily.py /path/to/routes
+~~~
+
+The browser sends the simulator canvas directly to WebCodecs at ten samples per second of camera time. A slow machine may take longer than a minute. The review files repeat camera frames on a 30 fps timeline so inserts, fades and credits can run smoothly. Each full-length file has a matching ten-second excerpt under live/. Use a fresh take at full frame rate for finishing.
+
+## Continuous master
+
+The final flight starts above Augusta and Baldwin facing southeast. The lens keeps turning right after Golden Patty, looks back down Baldwin and turns into Kensington. After Exile the camera moves into the street to clear the fruit stand. The flight crosses the rooftops from Last Temptation to the Fu-Kien Society, then backs up Augusta past the Garden Car. No cutaways. The skyline holds for three seconds before the closing credit.
+
+Use a fresh ignored live/ directory and the local production server on port 4188. The master uses Chrome with WebGPU and WebCodecs, FFmpeg, the Python environment above and Georgia Italic on macOS. In this directory run
+
+~~~sh
+mkdir -p live
+python finalflight.py master
+bun master.ts 1920
+python crossmix.py "$LOCAL_MP3"
+python finish.py
+~~~
+
+The approved camera keys live in finalflight.py. The earlier paths in loop.py, crossing.py and continuous.py document the progression from the Dundas loop to the rooftop crossing. The master advances the simulator at fixed 30 fps after 100 warm-up frames. It saves the opening depth masks separately for the vertical title reveal. Output is live/Kensington-Market.mp4. The simulator sound effects are mixed with the supplied music. Keep media and intermediate takes out of version control.
+
+## Scouting and test cuts
+
+From scouting/ run `python places.py && python build.py && python plan.py` to rebuild the location checklist and the earlier Dundas proposal. Kensington-Loop.html is the standalone shortlist and map template. The final path uses the rooftop crossing in place of Dundas.
+
+The successive rushes pair loop.py with loopdaily.py and loopmix.py, crossing.py with crossdaily.py and crossmix.py, and continuous.py with continuity.py and the same crossing mix. For a short clearance and skyline check, run `python finalflight.py` without arguments and then `bun matte-live.ts 640` in a fresh working directory for captures (live/). Use the master commands above for the complete film.
