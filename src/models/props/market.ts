@@ -1,7 +1,7 @@
 /**
  * What the shops of Kensington Market put out on the pavement: cartons of greens and fruit, sacks of beans and nuts, fish on ice, buckets of flowers, rails and walls of
  * clothes, striped awnings over all of it; at the kerb painted posts and blue concrete blocks with plants, on the road a labyrinth of chalk and paint.
- * After photographs of 2017 to 2026 (docs/credits/kensington.md). Front to -Z; the origin of what hangs on a wall is in the wall. Placed by tools/data/market.ts.
+ * Original city photos dated 2017–26 (docs/credits/kensington.md). All new work here uses 2026 images (docs/kensington.md). Front to -Z; the origin of what hangs on a wall is in the wall. Placed by tools/data/market.ts.
  */
 import { m4, rng, type V2, type V3 } from '../../core/geo.ts';
 import { defineMaterial } from '../../core/materials.ts';
@@ -124,14 +124,19 @@ export const mk_jackets = wall(5, 9, (i, R) => [WEAR[[9, 8, 6, 10, 3][i]!]!, 0.6
 export const mk_tees = wall(6, 14, (i, R) => [WEAR[[6, 1, 7, 3, 2, 6][i]!]!, 0.66 + R() * 0.05, 0.9, 0.17, R() * 6]);
 export const mk_hivis = wall(5, 21, (i, R) => [i === 3 ? WEAR[9]! : HIVIS[i % 2]!, 0.68 + R() * 0.06, 0.95, i % 2 ? 0 : 0.5, R() * 6, i !== 3]);
 /** Rail on wheels with bright clothes: shirts of silk, dresses, a few coats. */
-export const mk_rail: PropSpec = {
+const clothingRail = (palette: number[], seed: number): PropSpec => ({
   lodDist: [9, 30], maxDist: 170, solid: 0.5,
   build(k) {
-    const L = 1.6, H = 1.62, R = rng(27); k.mat(P.wornIron); for (const s of [-1, 1]) { k.cyl([s * L / 2, 0.08, 0], [s * L / 2, H, 0], 0.014, 0.014, 8).tube([[s * L / 2, 0.07, -0.25], [s * L / 2, 0.07, 0.25]], 0.014, 6, true); } k.cyl([-L / 2 - 0.05, H, 0], [L / 2 + 0.05, H, 0], 0.014, 0.014, 8);
-    const n = k.pick(21, 16, 7); for (let i = 0; i < n; i++) { const x = -L / 2 + 0.07 + ((i + 0.5) * (L - 0.14)) / n, long = R() < 0.45 ? 1.02 + R() * 0.2 : 0.7 + R() * 0.14, a = R() * 6; k.at(m4.mul(m4.translate(x, H - 0.06, 0), m4.rotY(Math.PI / 2 + (R() - 0.5) * 0.24)), (q) => { q.mat(WEAR[Math.floor(R() * WEAR.length)]!); const w = 0.21, t = ((L - 0.14) / n) * 0.46; if (!q.near) { q.prism('z', [[-0.05, 0], [-w, -0.06], [-w - 0.02, -long], [w + 0.02, -long], [w, -0.06], [0.05, 0]], -t, t); return; }
+    const L = 1.6, H = 1.62, R = rng(seed); k.mat(P.wornIron); for (const s of [-1, 1]) { k.cyl([s * L / 2, 0.08, 0], [s * L / 2, H, 0], 0.014, 0.014, 8).tube([[s * L / 2, 0.07, -0.25], [s * L / 2, 0.07, 0.25]], 0.014, 6, true); } k.cyl([-L / 2 - 0.05, H, 0], [L / 2 + 0.05, H, 0], 0.014, 0.014, 8);
+    const n = k.pick(21, 16, 7); for (let i = 0; i < n; i++) { const x = -L / 2 + 0.07 + ((i + 0.5) * (L - 0.14)) / n, long = R() < 0.45 ? 1.02 + R() * 0.2 : 0.7 + R() * 0.14, a = R() * 6; k.at(m4.mul(m4.translate(x, H - 0.06, 0), m4.rotY(Math.PI / 2 + (R() - 0.5) * 0.24)), (q) => { q.mat(palette[Math.floor(R() * palette.length)]!); const w = 0.21, t = ((L - 0.14) / n) * 0.46; if (!q.near) { q.prism('z', [[-0.05, 0], [-w, -0.06], [-w - 0.02, -long], [w + 0.02, -long], [w, -0.06], [0.05, 0]], -t, t); return; }
       q.g.surface(16, 6, (u, v): V3 => { const p = u * TAU, s = Math.min(1, v / 0.12), f = Math.max(0, v - 0.2); return [Math.sin(p) * (0.05 + (w - 0.05) * s ** 0.7) * (1 + 0.12 * f), -long * v - 0.05 * s * Math.sin(p) ** 2, -Math.cos(p) * t * (0.5 + 0.5 * s) * (1 + f * (0.5 * Math.sin(5 * p + a) + 0.3 * Math.sin(3 * p - a)))]; }); q.mat(P.black).cyl([0, 0, 0], [0, 0.075, 0], 0.0025, 0.0025, 4, false); }); }
   },
-};
+});
+export const mk_rail = clothingRail(WEAR, 27);
+/** V4 at Lost Boys and Lola. Indigo, faded blue, khaki and neutral shirts. */
+const denim = [6, 9, 1, 9, 7, 10, 6, 8, 9, 9, 7, 6, 8, 7].map(i => WEAR[i]!);
+export const mk_denim = clothingRail(denim, 38);
+export const mk_linen = clothingRail([WEAR[0]!, WEAR[4]!, PRINTS[1]!, ...denim], 56);
 /** Table with folded jeans, hats, boots and boxes of bits and pieces. */
 export const mk_table: PropSpec = {
   lodDist: [9, 30], maxDist: 170, solid: 0.5,
@@ -183,5 +188,265 @@ export const mk_labyrinth: PropSpec = {
       for (let i = 0; i < 7; i++) { const r = 0.55 + i * 0.44, gap = 0.36 / r, a = -Math.PI / 2 + (i % 2 ? -0.5 : 0.5) / r; q.mat(i === 6 ? CHALKBLUE : CHALK).ring(0, 0, r - 0.032, r + 0.032, 0, 64, a + gap, a + TAU - gap); }
       q.mat(CHALK); for (const [x, y0, y1] of [[-0.24, -3.19, -1.87], [0.24, -2.75, -0.99], [0, -3.6, -2.31]] as const) q.stroke([[x, y0], [x, y1]], 0.06); q.mat(CHALKGOLD).dot(0, 0, 0.16).ring(0, 0, 0.24, 0.28, 0, 24); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; q.dot(Math.cos(a) * 0.36, Math.sin(a) * 0.36, 0.055, 0.0005, 10); }
     });
+  },
+};
+
+/** Faded, layered pavement art in the junction seen in K10–K13.
+ * The colours and location come from the photographs. The small flowers
+ * and incomplete rings are original, without names or written graffiti. */
+const pastels = ([[.61, .361, .325], [.314, .476, .565], [.56, .492, .296], [.322, .506, .455], [.594, .438, .504], [.602, .582, .545]] as C3[])
+  .map((c, i) => flat('petal.' + i, c, .975, { tex: 'asphalt_worn' }));
+export const mk_pavement: PropSpec = {
+  lodDist: [24, 51], maxDist: 94, solid: 0,
+  build(k) {
+    const rand = rng(2871);
+    k.at(m4.mul(m4.translate(0, .008, 0), m4.rotX(-Math.PI / 2)), q => {
+      for (let j = 0; j < 33; ++j) {
+        const x = 9.8 * (rand() - .5), y = 4.42 * (rand() - .5), r = .18 + .64 * rand();
+        const a = rand() * TAU, lift = .00013 * j;
+        if (!k.mid && r < .53) continue;
+        q.mat(pastels[j % pastels.length]!);
+        for (let i = 0; i < 3; ++i) q.ring(x, y, r * .874, r, lift, 9, a + i * TAU / 3, a + (i + .86) * TAU / 3);
+        if (k.mid) {
+          q.mat(pastels[(j + 1) % pastels.length]!).ring(x, y, r * .211, r * .331, lift, 13);
+          if (k.near) for (let i = 0; i < 6; ++i) {
+            const b = a + TAU * i / 6;
+            q.ring(x + Math.cos(b) * r * .57, y + Math.sin(b) * r * .57, r * .132, r * .227, lift, 9);
+          }
+        }
+      }
+    });
+  },
+};
+
+/** Low timber planters in the forecourts beside Fitzroy Terrace. V3–V4. */
+export const mk_windowbox: PropSpec = {
+  lodDist: [16, 39], maxDist: 111, solid: .571,
+  build(k) {
+    const rand = rng(149);
+    k.mat(P.greyWood).slab(0, 0, .393, 0, 1.487, .487, .016);
+    k.mat(P.slat);
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 3; j++) k.slab(0, .128 * j + .032, .128 * j + .149, side * .254, 1.576, .034, .006);
+      for (const end of [-1, 1]) k.slab(end * .776, .012, .434, side * .252, .069, .069, .007);
+    }
+    k.mat(P.greyWood).slab(0, .41, .448, 0, 1.636, .589, .009);
+    k.mat(P.charcoal).slab(0, .446, .456, 0, 1.499, .459, 0);
+    const n = k.pick(9, 5, 3);
+    for (let i = 0; i < n; i++) {
+      const x = -.756 + (i + .5) * 1.51 / n, z = (rand() - .5) * .221;
+      k.plant(i % 3 ? 'grass' : 'boxwood', x, .451, z, k.pick(.477, .573, .69), k.pick(3, 2, 2), rand() * 3.14, .2);
+      if (!k.mid) continue;
+      const t = .69 + rand() * .147;
+      k.mat(STEM).cyl([x, .452, z], [x + .04, t, z], .006, .004, 4);
+      k.mat(PETALS[i % 4 === 1 ? 1 : 5]!);
+      lump(k, [x + .04, t, z], [.057, .065, .057], 6);
+    }
+  },
+};
+
+/** Two separate paintings. Small, worn yellow spiral on Kensington (V2),
+ * two lines of lettering below a crown of leaves by the Garden Car (K39, S8). Both sit above the asphalt, below a shoe or a tyre. */
+export const mk_spiral: PropSpec = {
+  lodDist: [24, 55], maxDist: 104, solid: 0,
+  build(k) {
+    k.at(m4.mul(m4.translate(0, .008, 0), m4.rotX(-Math.PI / 2)), q => {
+      q.mat(CHALKGOLD);
+      const n = k.pick(289, 178, 87);
+      const arc: V2[] = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, a = 4.72 * TAU * t, r = .071 + 1.534 * t + .018 * Math.sin(a * 3);
+        arc.push([r * Math.cos(a), r * Math.sin(a)]);
+        if (i === n || (k.mid && (i + 27) % 61 === 0)) {
+          if (arc.length > 1) q.stroke(arc, .057);
+          arc.length = 0;
+        }
+      }
+    });
+  },
+};
+// S8. The words are hand painted across the lane. Keep the letters broad
+// enough to read from the opposite sidewalk and break up the baseline a bit.
+const peppermint = flat('chalk.mint', [.459, .741, .663], .96, { noSnow: true });
+const blush = flat('chalk.pink', [.821, .471, .571], .96, { noSnow: true });
+const capitals: Record<string, V2[][]> = {
+  K: [[[.055,1],[.055,0]], [[.918,1],[.103,.493],[.917,0]]],
+  E: [[[.972,1],[.082,.973],[.063,.04],[.935,0]], [[.079,.51],[.82,.525]]],
+  N: [[[.044,0],[.08,1],[.952,.019],[.953,1]]],
+  S: [[[.906,.905],[.686,1],[.314,.978],[.094,.856],[.069,.716],[.211,.565],[.78,.421],[.941,.289],[.903,.165],[.684,.036],[.323,0],[.06,.109]]],
+  I: [[[.107,1],[.893,1]], [[.5,1],[.5,0]], [[.1,0],[.913,.021]]],
+  G: [[[.891,.891],[.607,1],[.266,.967],[.091,.813],[.051,.462],[.109,.17],[.391,.023],[.701,.027],[.904,.153],[.91,.467],[.593,.464]]],
+  T: [[[0,1],[1,.99]], [[.495,.969],[.501,0]]],
+  O: [[[.418,.007],[.195,.086],[.073,.296],[.065,.723],[.24,.938],[.56,1],[.84,.912],[.94,.676],[.89,.25],[.714,.058],[.39,.007]]],
+  m: [[[.023,0],[.024,.629],[.216,.69],[.419,.597],[.473,.031]], [[.416,.566],[.682,.702],[.898,.59],[.969,.034]]],
+  a: [[[.781,.542],[.488,.703],[.193,.612],[.083,.368],[.169,.096],[.439,.025],[.772,.23]], [[.842,.689],[.764,.115],[.977,.015]]],
+  r: [[[.214,0],[.163,.716]], [[.183,.466],[.524,.706],[.87,.689]]],
+  k: [[[.109,1],[.077,0]], [[.837,.728],[.195,.356],[.94,0]]],
+  e: [[[.113,.272],[.895,.451],[.829,.628],[.592,.724],[.27,.671],[.092,.474],[.098,.239],[.302,.095],[.613,.053],[.96,.162]]],
+  t: [[[.454,1],[.414,.159],[.638,.014],[.915,.094]], [[.075,.707],[.902,.723]]],
+};
+export const mk_market_letters: PropSpec = {
+  lodDist: [20, 43], maxDist: 110, solid: 0,
+  build(k) {
+    k.at(m4.mul(m4.translate(0, .009, 0), m4.rotX(-Math.PI / 2)), q => {
+      // Facing west. Positive local X is north along Augusta.
+      const p = (x: number, y: number): V2 => [-y, x];
+      const word = (str: string, pitch: number, h: number, base: number, lower: boolean) => {
+        for (const [i, c] of Array.from(str).entries()) {
+          const x = (i - str.length / 2) * pitch, y = base + .037 * Math.sin(4 * i) - .013 * x * x;
+          q.mat(lower ? peppermint : i % 3 === 1 ? blush : CHALK);
+          for (const line of capitals[c]!)
+            q.stroke(line.map(([u, v]) => p(x + pitch * (.08 + .777 * u) + .06 * v, y + h * v)), lower ? .081 : .065);
+        }
+      };
+      word('KENSINGTON', .551, .842, -.129, false);
+      word('market', .639, .873, -1.228, true);
+      for (let i = 0; i < 12; i++) {
+        const x = (i - 5.5) * .471, y = 1.008 - .014 * x * x;
+        const pt = (a: number, b: number) => p(x + a * (i < 6 ? 1 : -1), y + b);
+        q.mat(i % 3 === 0 ? peppermint : CHALK);
+        q.stroke([pt(.128, 0), pt(-.085, .065), pt(-.202, .26), pt(-.166, .541), pt(.046, .402), pt(.148, .228)], .044, 0, true);
+        if (q.mid) {
+          q.stroke([pt(.163, -.05), pt(.009, .251), pt(-.145, .505)], .034, .0008);
+          if (q.near) for (const v of [.115, .236]) {
+            q.stroke([pt(.081 - v * .58, v), pt(-.149, v + .08)], .027, .0009);
+          }
+        }
+      }
+    });
+  },
+};
+
+/** Planters flanking the stone steps under Bungalow's gable. */
+export const mk_boxwood: PropSpec = {
+  lodDist: [15, 31], maxDist: 79, solid: .336,
+  build(k) {
+    k.mat(P.charcoal).turn(0, 0, [[.181, .014], [.203, .04], [.308, .302], [.31, .351], [.277, .351], [.257, .29]], 19);
+    k.mat(P.soil).cyl([0, .235, 0], [0, .327, 0], .277, .269, 17);
+    k.mat(TURF); lump(k, [0, .533, 0], [.357, .314, .359], 10);
+    k.plant('boxwood', 0, .281, 0, .723, k.pick(6, 4, 2), 1.7, .1);
+  },
+};
+
+const mint = flat('garden.mint', [.095, .606, .542], .52);
+const teal = flat('garden.teal', [.047, .352, .341], .56);
+const lime = flat('garden.lime', [.499, .705, .392], .64);
+const rose = flat('garden.rose', [.788, .437, .562], .62);
+const sky = flat('garden.sky', [.18, .608, .69], .63);
+const wheat = flat('garden.wheat', [.774, .68, .443], .82);
+const gardenPaint = [rose, teal, mint, lime, sky, teal, lime, wheat, teal, mint, sky, lime];
+
+/** The summer Garden Car. Painted steel over the side windows, soil up to
+ * the sills, and a raised bed where the windscreen used to be. K39–40.
+ * Reinterpret the flowing bands and little blossoms in mesh colours. */
+export const mk_garden_car: PropSpec = {
+  lodDist: [17, 46], maxDist: 136, solid: 1,
+  build(k) {
+    const rand = rng(3286), axle = 1.382;
+    const lower: V2[] = [[-2.376, .391], [-2.376, .722], [-2.265, .806], [-1.207, .895],
+      [.947, .913], [2.22, .838], [2.347, .726], [2.342, .326], [2.208, .226]];
+    for (const z of [axle, -axle]) {
+      lower.push([z + .407, .219]);
+      const n = k.pick(12, 7, 5);
+      for (let i = 0; i <= n; i++) lower.push([z + .406 * Math.cos(Math.PI * i / n), .368 + .375 * Math.sin(Math.PI * i / n)]);
+      lower.push([z - .406, .219]);
+    }
+    lower.push([-2.236, .219]);
+    k.mat(teal).prism('x', lower, -.892, .892, { bevel: .021 });
+    k.mat(P.dark).box(0, .339, .003, 1.41, .228, 4.331, .055);
+    k.mat(mint);
+    // Side panels at shallow angles to the centre line, square shoulders
+    // and doors, but an open roof. The view through the car is all foliage.
+    for (const sign of [-1, 1]) {
+      const side: V2[] = [[-1.954, .804], [-.958, 1.044], [-.397, 1.482], [-.261, 1.517], [.876, 1.517],
+        [1.09, 1.47], [1.66, .864], [1.831, .813]];
+      k.mat(mint).prism('x', side, sign * .843 - .037, sign * .843 + .037);
+      k.mat(teal).slab(.891 * sign, .411, .444, -.012, .03, 1.953, .005);
+      k.mat(mint).slab(.892 * sign, .791, .835, -.111, .05, 4.284, .012);
+      if (k.mid) {
+        const Pnt = (z: number, y: number): V3 => [.896 * sign, y, z];
+        k.mat(P.dark).tube([Pnt(-.96, .282), Pnt(-.96, .827), Pnt(-.344, 1.464), Pnt(.366, 1.466),
+          Pnt(.366, .838), Pnt(.372, .276)], .008, 4);
+        k.tube([Pnt(.356, 1.464), Pnt(.988, 1.464), Pnt(1.503, .891)], .011, 4);
+        k.mat(mint).box(.97 * sign, .957, -.789, .231, .104, .131, .033);
+        for (const z of [.183, 1.003]) k.mat(P.dark).box(.912 * sign, .765, z, .04, .038, .159);
+        // Broad and fine rivulets. Leave the wheel arches unobstructed.
+        const count = k.pick(75, 37, 18), dz = 4.418 / count;
+        for (let i = 0; i < count; i++) {
+          const z = -2.217 + (i + .5) * dz, dzWheel = Math.abs(Math.abs(z) - axle);
+          const base = dzWheel > .441 ? .267 : .384 + Math.sqrt(Math.max(0, .428 ** 2 - dzWheel ** 2)) + .02;
+          const top = Math.min(1.458, .806 + Math.max(0, Math.min((z + 1.96) * .293, (1.69 - z) * .966)) +
+            Math.max(0, Math.min(.298, (z + .938) * .555, (1.343 - z) * .331)));
+          const y = base + .026 + rand() * .185, h = Math.max(.067, top - rand() * .247 - y);
+          if (h < .121 || y + h > top) continue;
+          const w = dz * (.24 + rand() * .37);
+          const n = k.near ? 7 : 3, curve: V3[] = [];
+          k.mat(gardenPaint[(i * 5 + (sign > 0 ? 1 : 0)) % gardenPaint.length]!);
+          for (let j = 0; j <= n; ++j) {
+            const yy = y + j / n * h;
+            curve.push([sign * (yy > .901 ? .881 : .894), yy, z + .014 * Math.sin(j * 2.361 + i)]);
+          }
+          k.tube(curve, t => w * (.825 + .175 * Math.sin(t * 13.72 + i)), 4, true);
+        }
+        k.move(sign * .907, .674, 1.899, q => {
+          q.mat(rose);
+          for (let i = 0; i < 6; i++) q.dot(.104 * Math.cos(i * TAU / 6), .104 * Math.sin(i * TAU / 6), .067, .001, 9);
+          q.mat(wheat).dot(0, 0, .076, .004, 12);
+        }, sign * Math.PI / 2);
+      }
+      for (const z of [-axle, axle]) {
+        const cx = .801 * sign;
+        k.mat(P.rubber).cyl([cx - .11, .345, z], [cx + .11, .345, z], .345, .345, 26);
+        const disc = (m: number, r: number, offset: number) => k.mat(m).cyl([cx, .345, z], [cx + offset * sign, .345, z], r, r, 21);
+        disc(P.dark, .224, .118);
+        if (!k.mid) continue;
+        k.mat(P.rubber).torus([cx + .115 * sign, .345, z], [1, 0, 0], .28, .058, 23, 6);
+        disc(P.black, .192, .126); disc(P.dark, .097, .136);
+        if (k.near) for (let i = 0; i < 5; i++) {
+          const a = i * TAU / 5;
+          k.mat(P.galv).cyl([cx, .345 + .064 * Math.cos(a), z + .064 * Math.sin(a)],
+            [cx + .14 * sign, .345 + .064 * Math.cos(a), z + .064 * Math.sin(a)], .011, .011, 6);
+        }
+      }
+    }
+    for (const sign of [-1, 1]) {
+      const z = 2.31 * sign;
+      k.mat(mint).box(0, .383, z, 1.828, .231, .226, .068);
+      k.mat(teal).box(0, .378, z + .104 * sign, 1.781, .043, .035, .009);
+      for (const x of [-.572, .572]) {
+        k.mat(P.charcoal).box(x, .631, z + .061 * sign, .553, .192, .057, .024);
+        k.mat(sign > 0 ? rose : mint).box(x, .634, z + .09 * sign, .503, .143, .065, .017);
+      }
+      k.mat(mint).box(0, .822, sign * 2.124, 1.742, .094, .489, .027);
+      if (k.mid) for (let i = 0; i < 20; ++i) {
+        const x = -.821 + .086 * i;
+        k.mat(gardenPaint[(i * 7) % gardenPaint.length]!);
+        k.box(x, .391, sign * 2.422, .03 + .027 * rand(), .136 + rand() * .04, .011, .004);
+      }
+    }
+    k.mat(mint).box(0, 1.008, -1.921, 1.757, .363, .057, .023);
+    k.mat(P.soil).box(0, .848, 0, 1.695, .069, 3.768, .008);
+    const n = k.pick(53, 27, 14);
+    for (let i = 0; i < n; ++i) {
+      const x = (rand() - .5) * 1.417, z = -1.867 + 3.666 * (i + .5) / n;
+      const crown = Math.max(0, 1 - Math.abs((z - .15) / 1.63));
+      const h = .851 + .269 * crown;
+      if (k.mid && h > 1) k.mat(TURF).ball([x * .757, h + .077, z], [.439, .317, .421], 7, 4);
+      k.plant(i % 3 ? 'grass' : 'boxwood', x, h, z, .227 + crown * .296 + .243 * rand(), k.pick(4, 3, 2), i * 2.31, .197);
+    }
+    for (let i = 0; i < k.pick(12, 8, 5); i++) {
+      const x = (rand() - .5) * .94, z = .643 + rand() * 1.156, y = 1.518 + rand() * .499;
+      k.mat(STEM).cyl([x * .42, .865, z], [x, y, z], .013, .007, 5);
+      k.plant('boxwood', x, y - .447, z, .612, k.pick(4, 3, 2), i * 1.579, .147);
+    }
+    if (k.mid) for (let j = 0; j < 13; j++) {
+      const x = (rand() - .5) * 1.32, z = j < 6 ? -1.872 : 1.86;
+      k.plant('trailing', x, .567, z, .219, 2, .51 * j, .288);
+    }
+    if (k.mid) for (let j = 0; j < 19; ++j) {
+      const x = (rand() - .5) * 1.572, z = -1.796 + 2.117 * rand(), y = 1.039 + rand() * .883;
+      k.mat(j % 3 ? STEM : wheat).cyl([x, .864, z], [x + .049, y, z + .124], .006, .004, 4);
+      if (k.near) k.mat(PETALS[j % 5]!).ball([x + .049, y, z + .124], [.047, .03, .042], 6, 3);
+    }
   },
 };

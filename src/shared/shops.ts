@@ -103,8 +103,17 @@ export function busyAt(b: readonly [number, number, number, number, number], hou
 
 /** Width of the masonry left on both sides of a shop front, metres. */
 export const pierOf = (s: ShopRec): number => Math.min(0.22 + 0.12 * shopRand(shopSeed(s), 4), (s.u1 - s.u0) * 0.1);
+/** The same tread module is used for the steps, the floor inside the
+ * display window and the collision grid. Heights are relative to the walk. */
+export const RISER = .16, TREAD = .3, LANDING = .7;
+export const threshold = (s: ShopRec): number => (s.front?.steps?.[0] ?? 0) * RISER;
+
 /** The door: middle, measured along the wall from its first corner, and width, metres. */
 export function shopDoor(s: ShopRec): { u: number; w: number } {
+  if (s.front?.door) {
+    const [centre, w] = s.front.door, margin = pierOf(s) + w / 2 + 0.08;
+    return { u: Math.max(s.u0 + margin, Math.min(s.u1 - margin, s.u0 + centre * (s.u1 - s.u0))), w };
+  }
   const w = s.u1 - s.u0, q = shopSeed(s), t = SHOP_TYPES[shopType(s)] as TypeInfo, two = (t.grand ?? false) || w > 8.6, dw = Math.min(two ? 1.9 : 1.05, w * 0.45), side = shopRand(q, 5), p = pierOf(s) + 0.08 + dw / 2;
   return { u: s.u0 + (t.grand || side < 0.3 ? w / 2 : side < 0.65 ? p : w - p), w: dw };
 }

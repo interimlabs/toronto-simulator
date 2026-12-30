@@ -121,6 +121,7 @@ export function buildTrim(list: BuildingRec[], heightAt: (x: number, z: number) 
     // where two walls meet: how far something one metre deep has to reach past the corner to meet its neighbour (the tangent of half the turn, below 0 in an inner corner)
     const corner = (a: (typeof E)[number], c: (typeof E)[number]): number => (a.dz * c.dx - a.dx * c.dz) / Math.max(0.1, 1 + a.dx * c.dx + a.dz * c.dz);
     for (let e = 0; e < n; e++) {
+      if (b.elevations?.includes(e)) continue; // already has its own cornice and window returns
       const { x0, z0, dx, dz, L, wall, bc } = E[e]!, front = b.frontage.includes(e), last = E[(e + n - 1) % n]!, next = E[(e + 1) % n]!; if (wall > b.y1 - 1) continue;
       const nb = Math.max(1, Math.round(L / b.bayW)), bw = L / nb, seed = (b.seed * 65537 + e * 257) >>> 0;
       if (bc) {

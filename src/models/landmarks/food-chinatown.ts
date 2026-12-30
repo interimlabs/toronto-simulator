@@ -10,6 +10,7 @@ import { beam, clean, Face, lerp, rect, sheet, slab } from './kit.ts';
 import { letters } from './letters.ts';
 import { GL, L } from './mats.ts';
 import { aged, at, awning, bottles, line, menuBoard, SF, shopGlass, soldiers, tiles } from './storefront.ts';
+import { CHEESE_WIDTH as GU, corner, russet } from './market-corner.ts';
 import type { LandmarkDef } from './types.ts';
 
 const m = (id: string, color: V3, rough: number, o: object = {}): number => defineMaterial(`lm.ch.${id}`, { color, rough, ...o }), sign = (id: string, color: V3, glow: V3, emit: number): number => m(id, color, 0.45, { emissive: glow, emit, channel: Emit.Night });
@@ -91,13 +92,13 @@ export const kingsPlace: LandmarkDef = {
 
 // ---------------------------------------------------------------- Global Cheese, 76 Kensington Avenue, and the shop beside it
 
-const GC = [0, 0, 11.09, 0, 11.09, -11.65, 6.91, -11.65, 6.91, -24.31, 0.12, -24.23], GU = 5.72;
+const GC = [0, 0, 11.09, 0, 11.09, -11.65, 6.91, -11.65, 6.91, -24.31, 0.12, -24.23];
 function cheese(hi: boolean, glass: Geo | null): Geo {
-  const g = new Geo(), f = Face.from(0, 0, 11.09, 0), p = CHEESE, W = 11.09, kind = shopGlass([1.2, 1.8], street(p, 3)); hull(g, GC, 7.35, { side: SF.dusk });
-  const top = [[0, 3.95], [W, 3.95], [W, 7.35], [W - 1.4, 7.42], [W / 2, 7.95], [1.4, 7.42], [0, 7.35]] as V2[], wins = [[0.7, 2.7], [3.25, 5.1], [6.2, 8.1], [8.6, 10.4]].map(([a, b]) => ({ u0: a!, u1: b!, v0: 4.95, v1: 6.45, cols: 2, frame: L.frameWhite, sill: SF.step })); upper(g, f, 0, 3.95, W, 7.3, FACE, wins, hi); g.use(FACE); sheet(g, f, [[0, 7.3], [W, 7.3], [W, 7.35], ...top.slice(3, 6), [0, 7.35]]); sheet(g, f.back(-0.2), ([[0, 6.9], [W, 6.9], [W, 7.35], ...top.slice(3, 6), [0, 7.35]] as V2[]).map(([u, v]): V2 => [f.len - u, v]).reverse()); g.use(SF.step); for (let i = 2; i < 6; i++) { const a = top[i]!, b = top[i + 1]!; beam(g, f.p(a[0], a[1] + 0.03, -0.08), f.p(b[0], b[1] + 0.03, -0.08), 0.32, 0.07, [0, 1, 0]); }
-  shopfront(g, glass, f, { u0: 0, u1: GU, top: 3.95, floor: p.floor, wall: FACE, inner: SF.pale, frame: L.alu, kind, bays: [{ k: 'pane', u0: 0.35, u1: 2.2, v0: 0.62, v1: 2.75, rows: [1.55] }, { k: 'door', u0: 2.45, u1: 3.45, v1: 2.75, leaf: 2.25, hinge: 'r' }, { k: 'pane', u0: 3.7, u1: 5.45, v0: 0.62, v1: 2.75, rows: [1.55] }] });
-  g.use(BLUE); slab(g, f, 0.05, 3.0, GU - 0.05, 3.95, 0, 0.14); { const e = GU + 0.02; neighbour(g, f, GU, W, 3.95, EH.slate, SF.iron, [[6.1, 0.6, 7.9, 2.7], [8.2, 0.2, 9.15, 2.7], [9.4, 0.6, 10.75, 2.7]], hi, GL.dim); awning(g, f, e + 0.1, W - 0.05, 3.75, { out: 1.2, drop: 0.7, hem: 0.2, cloth: SF.white, ends: true }); }
-  if (!hi) return clean(g); line(g, f, 'black', 'GLOBAL CHEESE', GU / 2, 3.28, 0.42, 4.9, LEMON, 0.146); line(g, f.sub(0, W, 0, 1.2), 'sans', 'KENSARY', (GU + W) / 2 + 0.05, 2.9, 0.1, 0.9, SF.ink, 0.006);
+  const g = new Geo(), f = Face.from(0, 0, 11.09, 0), p = CHEESE, kind = shopGlass([1.2, 1.8], street(p, 3));
+  hull(g, GC, 7.35, { side: russet, skip: [1], dip: .62 });
+  corner(g, glass, f, hi, kind);
+  shopfront(g, glass, f, { u0: 0, u1: GU, top: 3.83, floor: p.floor, wall: FACE, inner: SF.pale, frame: L.alu, kind, bays: [{ k: 'pane', u0: 0.35, u1: 2.2, v0: 0.62, v1: 2.75, rows: [1.55] }, { k: 'door', u0: 2.45, u1: 3.45, v1: 2.75, leaf: 2.25, hinge: 'r' }, { k: 'pane', u0: 3.7, u1: 5.45, v0: 0.62, v1: 2.75, rows: [1.55] }] });
+  if (!hi) return clean(g);
   // sheets of paper in the left window, squares of blue and yellow on the right one
   for (const [u, v, w, h, q] of [[0.45, 2.22, 0.5, 0.42, LEMON], [1.05, 2.25, 0.42, 0.38, SF.paper], [1.58, 2.22, 0.5, 0.42, RED]] as const) { g.use(q); slab(g, f, u, v, u + w, v + h, -0.076, -0.072); g.use(q === RED ? SF.paper : SF.ink); if (hi) for (let i = 0; i < 3; i++) slab(g, f, u + 0.05, v + h - 0.12 - i * 0.1, u + w - 0.05 - (i % 2) * 0.1, v + h - 0.075 - i * 0.1, -0.072, -0.07); } for (let i = 0; i < 8; i++) { g.use(i % 2 ? BLUE : LEMON); slab(g, f, 3.78 + i * 0.2, 2.44, 3.96 + i * 0.2, 2.62, -0.076, -0.072); }
   const ce = 3.0, D = p.room[2]; chamber(g, p.room[0], p.room[1], D, p.floor, ce, { floor: EH.lino, side: SF.pale }); const l = within(p.room[0], p.room[1], D, 'l'); tiles(g, l, 0.3, p.floor + 0.1, 10.4, 2.2, 0.012, SF.white, SF.joint, 0.3); panels(g, [[1.7, -2.2], [1.7, -5], [1.7, -7.8], [4.1, -3.4], [4.1, -6.4], [4.1, -9.4]], ce);

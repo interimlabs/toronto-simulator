@@ -9,6 +9,7 @@ import { Geo, v3, type V2, type V3 } from '../core/geo.ts';
 import { defineMaterial, Emit, type MatDef } from '../core/materials.ts';
 import type { BuildingRec, BuildingsFile } from '../shared/city-types.ts';
 import { liftAt } from '../shared/rise.ts';
+import { storey, porch, balcony, tiledRoof, handrail, hip, platform } from './market-elevations.ts';
 import type { Glazing } from './fronts.ts';
 
 export interface AtlasRect { page: number; x: number; y: number; w: number; h: number }
@@ -20,6 +21,7 @@ export interface SignsFile {
   extras?: Record<string, AtlasRect & { mw: number; mh: number }>;
   /** Atlas rects used by `parts`, flat [page, x, y, w, h, …]. */ rects?: number[];
   /** House numbers on the glass over the doors, flat [shop, rect, width, height in cm, …]. */ numbers?: number[];
+  /** Start of the reserved Kensington artwork block, in rects. */ marketFirst?: number;
   /** Placed pieces, see `Part`. Without them every entry of `signs` gets a plain default mount. */ parts?: number[][];
   /** Importance of each shop's spot: 0 lanes … 3 main shopping strips, 4 famous corners. */ ranks?: number[];
   /** Detail level each rank is built with, chosen to stay inside the triangle budget. */ detail?: number[];
@@ -35,11 +37,20 @@ export const Part = {
   /** rect, u, y, w, h, z, d, slices, face, ret   */ Cut: 1,
   /** u, y, w, h, z, d, body, profile             */ Slab: 2,
   /** rect, u, y, w, h, d, shape, face, body, hang, gap */ Blade: 3,
-  /** u, w, y, drop, proj, val, cloth, edge, form, text, tw, th, on, lit */ Awning: 4,
+  /** u, w, y, drop, proj, val, cloth, edge, form, text, tw, th, on, lit, canvas? */ Awning: 4,
   /** u, w, y, proj, h, body, rods, text, tw, th, face */ Canopy: 5,
   /** u, w, y, proj, h, front, side, body         */ Marquee: 6,
   /** y, reach, kind, body, u…                    */ Lamps: 7,
   /** rect, u, y, w, h, face                      */ Vinyl: 8,
+  /** see market-elevations.ts for the row and window layout */ Storey: 9,
+  /** u, eaves, w, rise, projection                */ Porch: 10,
+  /** rect, u, y, w, h, wall offset mm, depth mm, body, turn (degrees) */ Corner: 11,
+  /** u, floor height, width and reach in cm */ Balcony: 12,
+  /** u, eaves, w, rise, reach in cm, red tile flag */ TiledRoof: 13,
+  /** u, width in cm, steps, sides (left 1, right 2), landing in cm */ Handrail: 14,
+  /** low/high left/right, eave, rise, near and far depths in cm, finish */ Hip: 15,
+  /** Storey with the supporting building and edge appended. No false shop door. */ Return: 16,
+  /** Left/right, depth, left/right height above walk in cm, timber flag. */ Platform: 17,
 } as const;
 
 // ---- materials -------------------------------------------------------------------------------------------------------
@@ -68,16 +79,20 @@ const FACE_DEFS = {
   /** the same light further out, and both again on dark panels, which need far more light to show it */ glowfar: { color: W, rough: 0.5, emissive: GLOW, emit: 1.1, channel: Emit.Night },
   glowdark: { color: W, rough: 0.48, emissive: GLOW, emit: 46, channel: Emit.Night },
   glowdarkfar: { color: W, rough: 0.48, emissive: GLOW, emit: 13, channel: Emit.Night },
+  // The cutout pipeline already draws both faces. Translucent materials
+  // inherit the leaf shader's edge-on fade, which punches holes in long awnings.
+  canvas: { color: W, rough: .88 },
 } satisfies Record<string, MatDef>;
 export type Face = keyof typeof FACE_DEFS;
 export const FACES = Object.keys(FACE_DEFS) as Face[];
-const FACE = Object.fromEntries(FACES.map((k) => [k, defineMaterial(`sign.${k}`, { ...(FACE_DEFS[k] as MatDef), atlas: 'signs', noSnow: k !== 'cloth' && k !== 'clothlit' })])) as Record<Face, number>;
+const FACE = Object.fromEntries(FACES.map((k) => [k, defineMaterial(`sign.${k}`, { ...(FACE_DEFS[k] as MatDef), atlas: 'signs', noSnow: k !== 'cloth' && k !== 'clothlit' && k !== 'canvas' })])) as Record<Face, number>;
 
 /** Cabinet, fascia-panel and bracket finishes: [sRGB hex, roughness, extras]. */
 export const BODY = {
   black: ['#17171a', 0.42], gloss: ['#0b0b0d', 0.16, { coat: 0.6 }], charcoal: ['#33353a', 0.5], bronze: ['#3a2e26', 0.38, { metal: 0.6 }], white: ['#dddcd7', 0.45], cream: ['#dccfb0', 0.55], alu: ['#c2c5c8', 0.36, { metal: 0.9, tex: 'metal_brushed' }], grey: ['#6f7275', 0.5],
   red: ['#9c1c21', 0.42], oxblood: ['#4a1719', 0.42], green: ['#17603a', 0.42], forest: ['#1b3829', 0.45], navy: ['#17263f', 0.42], blue: ['#1a4c88', 0.42], teal: ['#1a5356', 0.45], yellow: ['#d29a22', 0.45], orange: ['#bb551c', 0.45], pink: ['#d99aa1', 0.5], plum: ['#42203b', 0.45], sage: ['#87987f', 0.55],
   walnut: ['#5b3a25', 0.5, { tex: 'wood_planks', texSize: 1.4 }], cedar: ['#a4693c', 0.55, { tex: 'wood_planks', texSize: 1.4 }], brass: ['#b98d43', 0.3, { metal: 1 }], corten: ['#7a4326', 0.8, { tex: 'plaster', texSize: 1.6 }], stone: ['#a79f8f', 0.7, { tex: 'limestone' }], winegloss: ['#380d14', 0.16, { coat: 0.6 }], greengloss: ['#0d2b1c', 0.16, { coat: 0.6 }],
+  sky: ['#599fc0', 0.6, { tex: 'plaster', texSize: 1.8 }],
 } satisfies Record<string, [string, number] | [string, number, Partial<MatDef>]>;
 export type Body = keyof typeof BODY;
 export const BODIES = Object.keys(BODY) as Body[];
@@ -200,7 +215,8 @@ function awning(q: Pen, p: P, det: number): void {
   const n = Math.max(1, Math.round(w / 1.12)), rows = form === 1 ? (det > 1 ? 6 : det ? 4 : 2) : det > 1 ? 4 : det ? 2 : 1, sag = 0.05, Z = 0.03;
   const prof = (t: number): V2 => (form === 1 ? [Z + proj * Math.sin((t * Math.PI) / 2), y - drop * (1 - Math.cos((t * Math.PI) / 2))] : [Z + proj * t, y - drop * t - sag * Math.sin(Math.PI * t) * (form === 2 ? 0.6 : 1)]);
   const norm = (t: number): V2 => { const a = prof(Math.max(0, t - 0.02)), b = prof(Math.min(1, t + 0.02)), dz = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dz, dy) || 1; return [-dy / l, dz / l]; };
-  g.use(FACE[p[15] ? 'clothlit' : 'cloth']);
+  const fabric = FACE[p[15] ? 'clothlit' : p[16] ? 'canvas' : 'cloth'];
+  g.use(fabric);
   for (let c = 0; c < n; c++) {
     const xa = x0 + (w * c) / n, xb = x0 + (w * (c + 1)) / n; let prev = -1;
     for (let r = 0; r <= rows; r++) { // each bay bellies a little between the ribs
@@ -212,7 +228,7 @@ function awning(q: Pen, p: P, det: number): void {
   if (det) g.beginPart({ kind: 'skirt', pivot: q.p(u, yf, zf) }); // the edge that hangs down, with what is written on it, flaps in the wind
   for (let c = 0; c < n; c++) { const xa = x0 + (w * c) / n, xb = x0 + (w * (c + 1)) / n; q.pic(edge >= 0 ? edge : cloth, [xa, yf - hv, zf], [xb, yf - hv, zf], [xb, yf, zf], [xa, yf, zf], 0.003, 0.997, edge >= 0 ? 0 : 0.01, edge >= 0 ? 1 : 0.2); }
   if (det && form !== 2) { q.pic(cloth, [x0, yf - val, Z], [x0, yf - val, zf], [x0, yf, zf], [x0, yf, Z], 0.04, 0.2, 0.02, 0.2); q.pic(cloth, [x1, yf - val, zf], [x1, yf - val, Z], [x1, yf, Z], [x1, yf, zf], 0.04, 0.2, 0.02, 0.2); }
-  if (text >= 0 && on === 0) { g.use(FACE.print); q.pic(text, [u - tw / 2, yf - val / 2 - th / 2, zf + 0.008], [u + tw / 2, yf - val / 2 - th / 2, zf + 0.008], [u + tw / 2, yf - val / 2 + th / 2, zf + 0.008], [u - tw / 2, yf - val / 2 + th / 2, zf + 0.008]); g.use(FACE[p[15] ? 'clothlit' : 'cloth']); }
+  if (text >= 0 && on === 0) { g.use(FACE.print); q.pic(text, [u - tw / 2, yf - val / 2 - th / 2, zf + 0.008], [u + tw / 2, yf - val / 2 - th / 2, zf + 0.008], [u + tw / 2, yf - val / 2 + th / 2, zf + 0.008], [u - tw / 2, yf - val / 2 + th / 2, zf + 0.008]); g.use(fabric); }
   if (det) g.endPart();
   if (form !== 2) for (const [x, s] of [[x0, -1], [x1, 1]] as const) { // side wings
     const nn = q.dir(s, 0, 0), m = form === 1 ? rows : 1, i0 = g.v(q.p(x, yf, Z), nn, ...q.uv(cloth, 0.06, 0.3));
@@ -254,7 +270,29 @@ function lamps(q: Pen, p: P, det: number): void {
 function vinyl(q: Pen, p: P, det: number): void {
   if (!det) return; const u = cm(p, 3), y = cm(p, 4), w = cm(p, 5), h = cm(p, 6), z = 0.022; q.g.use(face(p[7]!)); q.pic(p[2]!, [u - w / 2, y - h / 2, z], [u + w / 2, y - h / 2, z], [u + w / 2, y + h / 2, z], [u - w / 2, y + h / 2, z]);
 }
-const DRAW = [box, cut, slab, blade, awning, canopy, marquee, lamps, vinyl];
+/** A two-sided cabinet set diagonally above a shop corner. Its local
+ * horizontal axis rotates from rightwards into the street by `turn`. */
+function corner(q: Pen, p: P, det: number): void {
+  const u = cm(p, 3), y = cm(p, 4), w = cm(p, 5), h = cm(p, 6), z = mm(p, 7), d = mm(p, 8);
+  const a = p[10]! * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const b = y - h / 2, t = y + h / 2;
+  const at = (x: number, v: number, back = 0): V3 => [u + c * x + s * back, v, z + s * x - c * back];
+  const A = -w / 2, B = w / 2;
+  q.g.use(body(p[9]!));
+  q.quad(at(B, b, d), at(A, b, d), at(A, t, d), at(B, t, d));
+  q.quad(at(A, t), at(B, t), at(B, t, d), at(A, t, d));
+  q.quad(at(A, b, d), at(B, b, d), at(B, b), at(A, b));
+  q.quad(at(B, b), at(B, b, d), at(B, t, d), at(B, t));
+  q.quad(at(A, b, d), at(A, b), at(A, t), at(A, t, d));
+  if (det) {
+    q.g.use(BODY_ID.charcoal);
+    for (const t of [b + .12, y + .15]) q.tube([at(0, t, d), [u, t, -.05]], .048, 5);
+  }
+  q.g.use(FACE.paint);
+  q.pic(p[2]!, at(A, b), at(B, b), at(B, t), at(A, t));
+}
+
+const DRAW = [box, cut, slab, blade, awning, canopy, marquee, lamps, vinyl, storey, porch, corner, balcony, tiledRoof, handrail, hip, storey, platform];
 
 /** Default mounts for files that only carry the contract fields. */
 function plainParts(b: BuildingsFile, s: SignsFile): { parts: number[][]; rects: number[] } {
@@ -298,6 +336,14 @@ function emit(b: BuildingsFile, s: SignsFile, o: SignOptions, to: Emitter): void
     const r = b.buildings[shop.b]!.outer, m = r.length / 2, i = shop.e, j = (i + 1) % m, x = r[i * 2]!, z = r[i * 2 + 1]!, dx = r[j * 2]! - x, dz = r[j * 2 + 1]! - z, L = Math.hypot(dx, dz) || 1, c = (shop.u0 + shop.u1) / 2 / L;
     const t = to(p[1]!, x + dx * c, z + dz * c); if (!t) continue; let pen = pens.get(t.g); if (!pen) pens.set(t.g, (pen = new Pen(t.g, rects, s.pageSize)));
     const det = o.detail ?? lv[s.ranks?.[p[1]!] ?? 1] ?? 1; if (p[1] !== of) { of = p[1]!; const half = (shop.u1 - shop.u0) / 2; hang = Hang.at(x + dx * c, z + dz * c, dx / L, dz / L, half, t.dx, t.dz); }
+    if (p[0] === Part.Return) {
+      const wall = b.buildings[p[p.length - 2]!]!.outer;
+      const a = p[p.length - 1]! * 2, k = (a + 2) % wall.length;
+      const X = wall[a]!, Z = wall[a + 1]!, vx = wall[k]! - X, vz = wall[k + 1]! - Z, length = Math.hypot(vx, vz);
+      pen.hang = null;
+      storey(pen.frame(X - t.dx, Z - t.dz, vx / length, vz / length), p.slice(0, -2), det);
+      continue;
+    }
     pen.hang = hang; DRAW[p[0]!]!(pen.frame(x - t.dx, z - t.dz, dx / L, dz / L), p, det);
   }
 }

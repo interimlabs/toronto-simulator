@@ -75,11 +75,32 @@ export interface BuildingRec {
   hall?: string;
   /** Indices of outer edges that face a public street within ~18 m with nothing in between; ground floor gets storefronts/entrances. */
   frontage: number[];
+  /** Wall indices with custom window relief and eaves. */
+  elevations?: number[];
 }
 
 export type ShopKind =
   | 'cafe' | 'restaurant' | 'fastfood' | 'bar' | 'fashion' | 'grocery' | 'convenience' | 'pharmacy' | 'bank' | 'beauty'
   | 'electronics' | 'books' | 'jewelry' | 'home' | 'bakery' | 'gym' | 'hotel' | 'office' | 'theatre' | 'cannabis' | 'gallery' | 'other';
+
+/** Optional surveyed unit. Linear dimensions in metres, sRGB colours as #rrggbb.
+ * Door centre is a fraction of the unit width, from the left looking at the shop. */
+export interface ShopFront {
+  frame: string;
+  look?: 'metal' | 'wood' | 'glass' | 'grid' | 'garage';
+  cover?: 'panel' | 'raised' | 'boards' | 'subway' | 'brick';
+  base?: string;
+  sill?: number;
+  pane?: number;
+  door?: [number, number];
+  /** Riser count and width of the outside steps, in metres. */
+  steps?: [number, number];
+  /** Landing reach from the wall in metres. */
+  landing?: number;
+  /** Flanking surface from/to relative to the door centre, in metres.
+   * A ramp descends to the pavement at its far end. */
+  sides?: [from: number, to: number, ramp: boolean][];
+}
 
 export interface ShopRec {
   name: string;
@@ -92,6 +113,7 @@ export interface ShopRec {
   real: boolean;
   /** Finer than `kind`: a ShopType of shared/shops.ts. */
   type?: string;
+  front?: ShopFront;
 }
 
 export interface BuildingsFile {

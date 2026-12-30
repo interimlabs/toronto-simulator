@@ -6,6 +6,8 @@
 import * as pc from 'playcanvas';
 import { storage } from '../render/gpu.ts';
 import { inTurns } from '../shared/breathe.ts';
+import { DOWNTOWN } from '../shared/sheets.ts';
+import { marketStreet } from '../shared/market-area.ts';
 import { OWN_HOUSES } from '../shared/eateries.ts';
 import { rawMesh, wgslMaterial } from '../render/material.ts';
 import type { Renderer, WorldBuffers } from '../render/renderer.ts';
@@ -38,6 +40,10 @@ export function* printRecords(f: ExtrasFile, art: ArtFile, walls: ArrayBuffer, m
   const data = new ArrayBuffer(Math.max(1, f.prints.length) * 64), o = new Float32Array(data), u = new Uint32Array(data); let n = 0, lost = 0;
   for (const [i, q] of f.prints.entries()) {
     const [pic, wall, along, y, w, h, layer = 0, coat = 0, hue = 0] = q as [number, number, number, number, number, number, number?, number?, number?], W = id[wall]!; if (W < 0) { const [x, z] = f.walls[wall] as [number, number, number]; if (!OWN_HOUSES.some((r) => inRing(r, x, z))) lost++; continue; }
+    if (DOWNTOWN && marketStreet(wf[W * N]! + wf[W * N + 2]! * (along + w / 2), wf[W * N + 1]! + wf[W * N + 3]! * (along + w / 2))) {
+      const paint = smallPaint(art, pic);
+      if (paint === 'tag' || paint === 'throw') continue;
+    }
     const small = marks && smallPaint(art, pic); if (small) { const X = wf[W * N + 2]!, Z = wf[W * N + 3]!, u = along + w / 2; paintField(marks, small, wf[W * N]! + X * u, y + h / 2, wf[W * N + 1]! + Z * u, Math.atan2(Z, -X), w, h, coat ? f.coats[coat - 1]! >>> 0 : 0); continue; }
     const k = n++ * 16, x0 = wf[W * N]!, z0 = wf[W * N + 1]!, dx = wf[W * N + 2]!, dz = wf[W * N + 3]!;
     o[k] = x0 + dx * along; o[k + 1] = y; o[k + 2] = z0 + dz * along; o[k + 3] = w; o[k + 4] = h; o[k + 5] = dx; o[k + 6] = dz; u[k + 7] = W; place(art, u, k + 8, pic);
@@ -48,7 +54,12 @@ export function* printRecords(f: ExtrasFile, art: ArtFile, walls: ArrayBuffer, m
 
 /** Records for sheets on things: flat ones, or bent around a pole. */
 export function paperRecords(f: ExtrasFile, art: ArtFile, banners: boolean, marks: Marks | null = null): { data: ArrayBuffer; count: number } {
-  const l = f.papers.filter((q) => { if ((q[1] === SHEET.Banner) !== banners) return false; const small = marks && q[1] === SHEET.Spray && !(q[8] ?? 0) && smallPaint(art, q[0]!); if (small) paintField(marks, small, q[2]!, q[3]!, q[4]!, q[5]!, q[6]!, q[7]!); return !small; }), data = new ArrayBuffer(Math.max(1, l.length) * 64), o = new Float32Array(data), u = new Uint32Array(data);
+  const l = f.papers.filter((q) => { if ((q[1] === SHEET.Banner) !== banners) return false;
+    if (DOWNTOWN && q[1] === SHEET.Spray && marketStreet(q[2]!, q[4]!)) {
+      const paint = smallPaint(art, q[0]!);
+      if (paint === 'tag' || paint === 'throw') return false;
+    }
+    const small = marks && q[1] === SHEET.Spray && !(q[8] ?? 0) && smallPaint(art, q[0]!); if (small) paintField(marks, small, q[2]!, q[3]!, q[4]!, q[5]!, q[6]!, q[7]!); return !small; }), data = new ArrayBuffer(Math.max(1, l.length) * 64), o = new Float32Array(data), u = new Uint32Array(data);
   l.forEach((q, i) => { const [pic, kind, x, y, z, yaw, w, h, radius = 0, roll = 0, hue = 0, when = 0] = q as [number, number, number, number, number, number, number, number, number?, number?, number?, number?], k = i * 16, [per, least] = REACH[kind]!; o.set([x, y, z, yaw, w, h, radius, roll], k); place(art, u, k + 8, pic); u[k + 10] = kind; o[k + 11] = chance(i + 0.5); o[k + 12] = least + per * Math.max(w, h); o[k + 13] = kind === SHEET.Plate || kind === SHEET.Lit || kind === SHEET.Banner ? 0 : 0.004; o[k + 14] = hue; o[k + 15] = when; });
   return { data, count: l.length };
 }

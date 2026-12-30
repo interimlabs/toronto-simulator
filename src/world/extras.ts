@@ -80,7 +80,7 @@ const COLOURS: Record<string, readonly string[]> = {
   bags_a: ['#0b0b0d', '#0b0b0d', '#0d0f0e', '#d9b71c', '#101214', '#12201a'], bags_b: ['#0b0b0d', '#0b0b0d', '#15171a', '#d9b71c', '#12201a', '#0e0f11'], bags_c: ['#0b0b0d', '#0b0b0d', '#0c0d10', '#d9b71c'],
 };
 /** Too small, too flat or too high up for a shadow that anybody would miss. */
-const NO_SHADOW = /^(wire_|flake_frame|banner_arms|conduit|downpipe|wall_lamp|gas_meter|back_door|roller_door|rink_mat|subway_grate|mk_labyrinth|mk_post)/;
+const NO_SHADOW = /^(wire_|flake_frame|banner_arms|conduit|downpipe|wall_lamp|gas_meter|back_door|roller_door|rink_mat|subway_grate|mk_labyrinth|mk_market_letters|mk_pavement|mk_spiral|mk_post)/;
 const packed = (hex: string): number => parseInt(hex.slice(1, 3), 16) | (parseInt(hex.slice(3, 5), 16) << 8) | (parseInt(hex.slice(5, 7), 16) << 16);
 
 /** The pictures of art.webp that murals.json hangs too. A wall that is in both files keeps its number: listed twice, one of the two would lose it. */
