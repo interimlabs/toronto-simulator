@@ -1,0 +1,14 @@
+# This directory is a working film set. Only source and planning files belong in Git.
+/*
+!/.gitignore
+!/*.py
+!/*.ts
+!/*.js
+!/*.css
+!/*.md
+!/*.html
+!/requirements.txt
+!/plates.txt
+!/plaque.json
+/readyPage.html
+/filmpage-stage.html
