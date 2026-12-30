@@ -1,0 +1,67 @@
+#Baldwin Street
+k13|The corner at number 80|Open the K13 photograph below. Compare the line of the parapet, the small inset balcony, the cuts in the storefront and the street sign on the wooden pole.|Love, Calista|K13 K10 K12|corner
+corner-west|Kensington & Baldwin|At the corner, the red-brick return steps above a pink storefront. Follow the projecting bands, double-sided signage and painted pavement around the turn.|Love, Calista|K10 K12 K13|corner
+k10|Looking west on Baldwin|The two corner windows meet above the recessed entrance. The bottom of the pink sign wraps around the angle while the white awnings stop at the doorway.|Love, Calista|K10 K13|corner
+butcher|Sanagan’s Meat Locker|Five tall upper lights sit in a pale tile surround. The last two blinds are drawn. The butcher’s sign, red awning edge and neighbours have separate depths.|Sanagan's Meat Locker|K11 K19 V5|baldwin
+bakery|Blackbird & Aion|Look east along the graduated roof heights and the narrow frontages, from Aion’s scalloped blue shade to the dark bakery and the yellow parapet.|Blackbird Baking Co|K11 K14 K19|baldwin
+moses|House of Moses|Compare the stepped parapet, projecting cornice and two courses of small brick teeth. A small arched sign sits below the yellow upper storey.|House of Moses|K11 K16|baldwin
+baldwin-pizza|The shared pizza counter|A continuous red canopy joins two counters. The green checks, red edge, divided windows and wall proportions follow views along Baldwin.|Frank Ranalli's Pizza & Sandwich|K12 K14 K15|corner
+k12|Looking east toward the corner|The narrower storefronts on the right follow the bend into Kensington. Compare the red awnings and the tall, dark frame around the jewellery shop.|Laya Skye Jewelry|K12 K15 K13|corner
+patty|Golden Patty|A small projecting yellow fascia lines up with the bakery windows, tucked beside its neighbours. Compare the proportions of the openings above the counter.|Golden Patty|K28 K14|baldwin
+k14|The Tom’s Place block|The height and length of the shop boards change around the green canopies. Painted bollards line the sidewalk outside Tom’s Place.|Tom's Place|K14 K12 V6|baldwin
+toms|Tom’s Place|The long brick apron hides most of the upper windows. Green canopies mark the entrance, with a short cream shade over the display glass to the east.|Tom's Place|K14 V6|baldwin
+k17|Toward Augusta|Look left along a row of painted storefronts. Several separate businesses occupy narrow bays, with the older brick visible above them.|Flaming Vintage|K17|churros
+ink|Inky Dinky|The pale tattoo-shop canopy and the adjoining fruit counter now sit under one brick upper storey. The dark jambs keep the two storefronts distinct.|Inky Dinky|V6|churros
+nomnom|The red counter on Baldwin|Check the short red fabric awning, small lamps, dark window frames and the row of sashes above. The lattice beside it belongs to the corner restaurant.|Nomnom Fruit|V6 S4|churros
+#Kensington Avenue
+cheese|Global Cheese|The stone-coloured pediment now spans only the cheese shop. The dark frames, price cards and painted brick sills follow the July close-up. A narrow turquoise bay separates it from the pink shop.|Global Cheese|K13 K37|corner
+k37|Looking down Kensington|Look along the row of price cards and painted brick sills in the cheese shop windows. The curb sign has moved away from the entrance at number 80.|Global Cheese|K37 K13|corner
+depot|Vintage Depot|The short individual storefronts share a taller mass behind them. Different awning lengths, signs and display rails help distinguish the bays.|Vintage Depot|K18 K19 K20|kensington
+k19|North to Sanagan’s|Look along the west side of Kensington from Tutti Frutti. The painted storeys, awnings and shorter frontages give way to the raised pediments at the end of the street.|Tutti Frutti|K19 K18 K20|kensington
+market-58|The market arcade|Look for the projecting upper window band, yellow vertical surround and the neighbouring striped shade. Clothing rails sit beside the entrances.|Kensington Market|K22|kensington
+k22|From St. Andrew|The Exile sign projects in front of the brick arcade. Compare the width of each bay and the staggered canopy heights approaching the first bend.|Exile|K22 K21|kensington
+fruit|Kensington Fruit Market|The red and cream canopy wraps around a corner. Crates and produce sit below the awnings on both street faces.|Kensington Fruit Market|K21|st-andrew
+k21|The corner fruit stand|The canopy bends around the angled entrance and covers the return along St. Andrew. Fruit crates run beneath the shade on both sides.|Kensington Fruit Market|K21|st-andrew
+vintage-55|Lost Gen Vintage|A separate shop sign faces each street at this corner. Look for the sign on the angled bay and the changes of trim at the small upper openings.|Lost Gen Vintage|K38|vintage
+k38|The return on St. Andrew|The corner has a short bevel with a separate sign. Compare the depth of the upper window openings and the way the low wings step down at the sides.|Lost Gen Vintage|K38|vintage
+lola-40|Lola, Butterfly & CrazyLoko|The dark shop below the balcony, a blue wall with a pink valance, and a gabled white shop each have their own sill heights, lettering and threshold.|Butterfly|V4|vintage
+pearl|The Pearl|The dark gift shop has a broad lower band, cream lettering and a shallow canopy against a row of much brighter gables.|The Pearl Harbor Gift Shop|V3|courage
+courage|Courage My Love|The blue gable and pale scalloped awning anchor this view. Compare the narrower openings, neighbouring painted fronts and entrance planting.|Courage My Love|V2|courage
+catwalk|Urban Catwalk|The shopfronts meet at different heights. Look for the small clothing rack, green signboard and the umbrella outside Last Temptation.|Urban Catwalk|V1 V2|courage
+tibetan|The southern gables|The white balcony and warm red Tibetan Village frontage interrupt a row of brick houses. Look for the raised entrances and the planted edge.|Tibetan Village|V1|courage
+spiral|The yellow spiral|A worn yellow line winds around the centre of the road. This smaller painting is separate from the broad labyrinth on Augusta. The section shown is by Cocktail Emporium on the left.|Cocktail Emporium|V2|courage
+salon|Dreamland Hair Salon|A bilingual blade projects over the striped valance. Compare the raised window, the brick below it and the depth of the clothing display next door.|Dreamland Hair Salon|K33 V1|courage
+#Augusta Avenue
+laundry|H.T. Coin Laundry|The blue and cream sign panels and two narrow storefronts follow the September walk. Compare the upper openings across the row.|H.T. Coin Laundry|K25 S1|society
+k25|From the Dundas end|The view north along Augusta shows the change in width between the flat-roofed shops. The December photograph records the frontages in a different season.|Vintage Outlet|K25 S1|society
+handlebar-159|Handlebar|The dark recessed bar sits between a pair of pale bays and the narrow trading-company front. The small patio now lines up with the entrance.|Handlebar|S1|society
+fu-kien|Fu-Kien Society|A roof with two tiled edges shades the entrance. The columns, lettering in two scripts, stairs, windows and planting follow the July photograph.|Fu-Kien Society of Ontario|K34|society
+frescos|Fresco’s & Grey Gardens|Large divided windows span two ground-floor businesses. The navy fish-shop lettering contrasts with the plain light panel at Grey Gardens.|Fresco's Fish & Chips|S2|patios
+spice|Carlos’ House of Spice|The low overhang, narrow side panels and pepper artwork frame the door. The neighbour to the south has a lighter counter and a separate sign.|Carlos House of Spice|K23 S3|patios
+lao|Lao-Chinese Association|A short, recessed entrance between dark vertical jambs. The projecting red sign carries gold lettering in two scripts.|Lao-Chinese Association of Ontario|K36 S3|patios
+ramp|King’s Café|Three risers meet a level landing and a side ramp behind a metal handrail. The visible treads and the surface you walk on use the same dimensions.|King's Café|S3|patios
+coffee|Augusta Coffee Bar|The raised timber deck turns the corner behind a dark iron rail. Compare the change in level, short flight of steps and depth of the overhead frame.|Augusta Coffee Bar|S3 S4|patios
+churros-walk|The churros corner|The low black storefront turns under a red-brick upper floor. The restaurant above has a separate cornice, sloping roof and pale peaks along Baldwin.|I Love Churros|S4 V6|churros
+k35|North from the churros corner|The small boards over the food stalls sit opposite the roof at the churros shop. Look for the way the canopy turns toward Baldwin.|Marry Me Mochi|K35 K04 S5|churros
+directory|210 Augusta|Several businesses share a small frontage. The signboards step over one another at three heights, with a separate line of stalls underneath.|Marry Me Mochi|K35 S5|directory
+k04|The patios near 210|Look at the spacing of the small shop signs behind the deck, the blue planter ends and the changing roof height on the way to Segovia.|Ko'ox Hana|K04 K35 S5|directory
+segovia-218|Segovia Foods|The dark shop sign and blue spiral sit between a narrow white house and the striped canopy beside it.|Segovia Foods|S5|directory
+k06|The summer patio on Augusta|Two yellow parasols shade green panels between the blue planters. The edge follows the parking strip and leaves the sidewalk clear. Four seats are an estimate.|Eative Film Cafe|K06 K09|nassau
+film-doors|The Film Cafe corner|The low roof wraps around the angled sign. Compare the white upper windows, green framing, counter displays and the door set back from the sidewalk.|Eative Film Cafe|K09 K06 K01|nassau
+workwear-226|Daniel Safety Workwear|The wide yellow board and high-visibility clothing mark the middle of the row. The sign sits above clear display glass.|Daniel Safety Workwear|K06 K09|nassau
+nassau|Kensington Kitchen|The white and pink fascia is angled toward Nassau. A ribbon of separate menu signs continues around the corner under a single brick gable.|Kensington Kitchen|K02 K09|nassau
+k02|The pitched house at Nassau|The low shop wraps the corner. The upper storey has separate red and painted faces, with a ridge along Nassau and a taller building further south.|Kensington Kitchen|K02 K09|nassau
+k09|Nassau looking south|The utility pole lines up near the right sash of the painted gable. The two taller flat roofs and the Film Cafe sign frame the view south along Augusta.|Kensington Kitchen|K09 K02 K01|nassau
+gelato|Dolce Gelato|A low black shop wraps the corner in front of taller pitched houses. Wood trim continues along the burger shop next door.|Dolce Gelato|K01 S6|nassau
+little-door|Little Pebbles|A narrow black ribbed front frames the broad upper opening. The sign sits below the window and above a timber entrance.|Little Pebbles|S6|augusta
+bungalow|Bungalow|Look for the shallow triangular gable, central entrance steps and the paired potted shrubs. The adjoining shops have separate awnings and window proportions.|Bungalow|K03 K07 S6|augusta
+k03|A gable over the steps|Bungalow has a low canopy with a wide triangular end, a wood entrance and paired shrubs. The café, atelier and restaurants along this row have individual sills.|Bungalow|K03 K07 S6|augusta
+butter|Public Butter|The signboard and upper lettering are set on different planes. A taller brick frontage gives way to the recessed frontage at Photo Signature.|Public Butter|K03 K05 K07|augusta
+k24|The terrace row|Compare the different upper windows, parapet heights, canopy drops and setbacks along the restaurant row by the Garden Car.|El Trompo|K24 K39 S7|el-trompo
+garden-patio|The two El Trompo terraces|Two short timber rails and black pickets stop at the doorway gaps. The tortilla shop has a pale parasol and the restaurant has a deep charcoal shade.|El Trompo|K03 K24 S7|el-trompo
+koi|Koi & Milk and Cookies|Two narrow, three-storey businesses replace simplified distant geometry. The brick bay has small stacked openings and the pale one has broad horizontal windows.|Koi JP Sushi|K24 K39 S7|el-trompo
+oxford-shutter|Near Oxford Street|A low shuttered addition projects in front of the taller end building. The shutter illustration and pink wall motif are original interpretations.|El Pastorcito|K24 S8|el-trompo
+garden-flowers|The Garden Car|The painted car has a planted interior, trailing foliage and a teal body. The gable across from the planted strip carries an original interpretation of the photographed mural.|Augusta mural entrance|K39 K40 S8|garden
+k39|The planted car from the sidewalk|Behind the boot lid, a raised lip holds the planting bed. The body carries a continuous field of colours across the sealed windows, wheel arches and rear lights.|Tortillería El Trompo|K39 K40|garden
+k40|The car from the street|The flowers on the painted body and the asymmetrical crown of plants follow the summer view. The mural behind it is a new drawing in the same colours.|Augusta mural entrance|K40 K39 S8|garden
+garden-overhead|Paint on the asphalt|The elevated view separates the white labyrinth from the lettering and leaves by the Garden Car. The car occupies the curb edge and has a solid footprint.|Augusta mural entrance|K24 K39 S8|garden

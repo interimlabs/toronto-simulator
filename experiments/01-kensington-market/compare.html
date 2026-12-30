@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Kensington Market · Two camera routes</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<main>
+<header class="header small">
+  <div class="by"><svg aria-hidden="true" viewBox="-17 -17 34 34">@@FLOWER@@</svg> Toronto &nbsp; / &nbsp; Camera routes</div>
+  <nav><a href="#index">Landmarks ↓</a><a href="Kensington-Route-Boards.jpg" target="_blank" rel="noopener">Both boards ↗</a><a class="studies" href="Kensington-Films.html">Screen tests ↗</a></nav>
+</header>
+<section id="watch" aria-label="Compare the two routes">
+ <div class="title">
+  <h1>Kensington Market</h1>
+  <button type="button" id="both" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 14 14"><path d="M2 0L14 7 2 14Z"/></svg><span>Play both</span><span>1:01</span></button>
+ </div>
+ <div class="choices" aria-label="Select a film">
+ @@CHOICES@@
+ </div>
+ <div class="screen">
+  <div class="cinema">
+   <video id="movie" aria-label="Selected film" playsinline controls preload="metadata"></video>
+   <div id="fault" hidden>Keep the two MP4 files next to this page.<a href="#" id="retry">Open this film ↗</a></div>
+  </div>
+  <div class="cartography" id="cartography">@@SVG@@</div>
+  <div class="transport" role="group" aria-label="Film controls" hidden>
+   <button type="button" id="play" aria-label="Play" title="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2L18 10L5 18Z"/></svg></button>
+   <span class="readout"><span id="elapsed">0:00.0</span><span class="total"> / 0:30.4</span></span>
+   <input type="range" aria-label="Film position" id="seek" min="0" max="911" step="1" value="0" aria-valuetext="0 seconds">
+   <button type="button" id="sound" aria-label="Mute" title="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/></svg></button>
+   <button type="button" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4V9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/></svg></button>
+  </div>
+  <div class="toolbar">
+   <div class="position"><span id="count">1</span><strong id="name">Above the market</strong></div>
+   <button id="mapToggle" type="button" aria-controls="cartography" aria-expanded="false">Show map</button>
+   <a href="#" id="open" target="_blank" rel="noopener">Open MP4 ↗</a>
+  </div>
+ </div>
+ <div class="how"><span class="hintkeys"><kbd>A</kbd> <kbd>B</kbd> Compare at the same timecode.</span><span class="hintkeys"><kbd>,</kbd> <kbd>.</kbd> Step through frames.</span><span>Choose a map number or a frame to pause there.</span><span id="tech">1080p &nbsp; · &nbsp; 30 fps</span></div>
+ <div class="notes">
+  <article><div class="small" id="tag">Route A</div><h2 id="title">South on Augusta</h2><p id="overview"></p></article>
+  <article><div class="small">Music &nbsp; / &nbsp; <i>T.Ode</i></div><p>Both films start on the same horns. The first greeting lands at Film Café. A six-bar cut brings the Kensington line to the last shot.</p><p class="fine">Abdominal feat. Notes to Self</p></article>
+ </div>
+ <div class="boardhead"><span class="small">Storyboard</span><span>12 frames &nbsp; / &nbsp; Times in seconds</span></div>
+ <div class="boards" id="boards"></div>
+</section>
+<section id="index">
+ <div class="indexintro">
+   <h2>Landmarks in frame</h2>
+   <p>Choose a time to see the shot. The location names open the photo register.</p>
+ </div>
+ <div class="tables">@@INDEX@@</div>
+ <div class="legend"><span><b>Hold</b> &nbsp; A clear look at the façade or corner</span><span><b>Pass</b> &nbsp; A brief view in motion</span><span><b>Split</b> &nbsp; One of three moving signs</span><span>— &nbsp; No clear view in this route</span></div>
+</section>
+<footer>
+ <div>Based on <a href="https://github.com/hhaidar/toronto-simulator">Toronto by Houssam Haidar</a>. Filmed in the <a href="https://github.com/interimlabs/toronto-simulator/commit/7753e51f75483802008a2831293f42e7582f8e67">Kensington build</a>.<br>Map geometry from the simulator, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/">City of Toronto</a>.</div>
+ <div><a href="Kensington-Films.html">Five original screen tests</a><br><a href="@@FILEA@@">MP4 &nbsp; A</a> &nbsp; · &nbsp; <a href="@@FILEB@@">MP4 &nbsp; B</a> &nbsp; · &nbsp; <a href="@@CAMERAS@@" download="Kensington-Camera-Paths.csv" title="Camera positions, lens angles and sign layers for every frame">Camera paths (CSV)</a> &nbsp; · &nbsp; <a href="#watch">Back to films ↑</a></div>
+</footer>
+<noscript><p>Open <a href="@@FILEA@@">South on Augusta</a> or <a href="@@FILEB@@">The Baldwin Turn</a> to play the files directly.</p></noscript>
+</main>
+<script>
+const routes=@@PLANS@@,paths=@@PATHS@@,images=@@IMAGES@@
+@@JS@@
+</script>
+</body>
+</html>
