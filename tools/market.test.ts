@@ -21,6 +21,7 @@ import { shopSteps } from '../src/app/shop-steps.ts';
 import { CURB_H } from '../src/shared/geo-ref.ts';
 import { buildFronts, headOf, SHOP_BYTES } from '../src/world/fronts.ts';
 import { topOf, type Block } from '../src/world/relief.ts';
+import { marketViews, setMarketView } from '../src/app/market-views.ts';
 import type { BuildingsFile, StreetsFile } from '../src/shared/city-types.ts';
 import type { RoadSignsFile } from '../src/world/roadsigns-types.ts';
 import { rowRoof } from '../src/world/rowroofs.ts';
@@ -36,6 +37,32 @@ const data = (name: string) => Bun.file(resolve(import.meta.dir, '../public/data
 const city: BuildingsFile = await data('buildings'), signs: SignsFile = await data('signs');
 const authored = new Set(city.shops.flatMap((s, i) => s.front ? [i] : []));
 const parts = signs.parts!.filter(p => authored.has(p[1]!));
+
+test('Kensington walking starts are opt-in, in daylight and overridable', () => {
+  for (const [name, x, z, tx, tz, pitch, hour] of marketViews) {
+    const q = new URLSearchParams({ market: name });
+    setMarketView(q);
+    expect(marketStreet(x, z)).toBeTrue();
+    expect(q.get('mode')).toBe('walk');
+    expect(q.get('place')).toBe('kensington');
+    expect(q.get('weather')).toBe('fair');
+    expect(q.get('clock')).toBe('0');
+    expect(Number(q.get('hour'))).toBe(hour);
+    expect(hour >= 9 && hour <= 17).toBeTrue();
+    expect(Number(q.get('yaw'))).toBeCloseTo(Math.atan2(x - tx, z - tz));
+    expect(Number(q.get('pitch'))).toBe(pitch);
+  }
+  for (const url of ['place=harbour', 'market=misspelled', 'market=corner&x=32&z=-17', 'market=corner&place=another']) {
+    const q = new URLSearchParams(url);
+    setMarketView(q);
+    expect(q.toString()).toBe(url);
+  }
+  const override = new URLSearchParams('market=corner&ui=1&hour=13&weather=rain');
+  setMarketView(override);
+  expect(override.get('hour')).toBe('13');
+  expect(override.get('ui')).toBe('1');
+  expect(override.get('weather')).toBe('rain');
+});
 
 test('the survey stays inside the three streets and leaves doors inside non-overlapping units', () => {
   expect(authored.size).toBeGreaterThanOrEqual(116);

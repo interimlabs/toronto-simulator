@@ -1,8 +1,25 @@
 # Kensington Market in daylight
 
-**Based on [Toronto by Houssam Haidar](https://github.com/hhaidar/toronto-simulator).** Modified 29 December 2026. [Toronto Simulator License](../LICENSE) · [Original credits](../CREDITS.md)
+**Based on [Toronto by Houssam Haidar](https://github.com/hhaidar/toronto-simulator).** Modified 29 December 2026. [Modified source](https://github.com/interimlabs/toronto-simulator/tree/kensington-accuracy) · [Toronto Simulator License](../LICENSE) · [Original credits](../CREDITS.md)
 
 This is a working model of how the streets look on a fair summer day. Its first use is to judge the shapes, dimensions and recognizability of individual blocks at walking speed. Keep this version as the control when testing street changes later. There is no pedestrianization proposal in this branch.
+
+## Walk the model
+
+Use [Bun](https://bun.sh/) and a WebGPU-capable browser. Start in the root of this checkout.
+
+```sh
+bun install --frozen-lockfile
+bun run dev
+```
+
+Open [Kensington and Baldwin](http://127.0.0.1:3000/?market=corner) in Chrome. Click in the view to look around and use W, A, S and D to walk. The presets in [market-views.ts](../src/app/market-views.ts) hold the sun still. The crowd, shops and street traffic continue to run. Each address replaces the last part of the URL, for example `?market=garden`. Additional settings like `&hour=14&ui=1` take precedence. An explicit `place`, `x` or `z` bypasses the preset. The rest of the simulator keeps its normal controls.
+
+| Corridor | Starts, south to north or west to east |
+| --- | --- |
+| Augusta Avenue | [society](http://127.0.0.1:3000/?market=society) · [patios](http://127.0.0.1:3000/?market=patios) · [churros](http://127.0.0.1:3000/?market=churros) · [directory](http://127.0.0.1:3000/?market=directory) · [nassau](http://127.0.0.1:3000/?market=nassau) · [augusta](http://127.0.0.1:3000/?market=augusta) · [el-trompo](http://127.0.0.1:3000/?market=el-trompo) · [garden](http://127.0.0.1:3000/?market=garden) |
+| Kensington Avenue | [courage](http://127.0.0.1:3000/?market=courage) · [vintage](http://127.0.0.1:3000/?market=vintage) · [st-andrew](http://127.0.0.1:3000/?market=st-andrew) · [kensington](http://127.0.0.1:3000/?market=kensington) |
+| Baldwin Street | [corner](http://127.0.0.1:3000/?market=corner) · [baldwin](http://127.0.0.1:3000/?market=baldwin) |
 
 ## What changed
 
@@ -95,6 +112,17 @@ For the optional height comparison, provide the original City inputs in the cach
 bun tools/data/market-survey.ts --heights
 bun tools/data/market-survey.ts --heights --check
 ```
+
+To compare cameras, use [kensington-views.ts](../tools/kensington-views.ts) with one local server and one Chrome instance at a time. The tool requires Chrome with WebGPU. The capture list is independent of the walking starts. A raised eye height is specified for some pavement or cornice studies.
+
+```sh
+# In another terminal with the dev server running
+bun tools/kensington-views.ts --port 3000 --out /tmp/market-views --walk corner corner-west butcher butterfly-42 garden-car
+# Approximate reference angles, e.g. the view of the two faces of K13.
+bun tools/kensington-views.ts --out /tmp/market-study --w 1440 --h 960 --across 60.74 k13 k02 k06 k09 film-doors k24 k40
+```
+
+The walk check verifies the starting mode, weather, clock and position, tests all the listed ground positions for standing clearance and exercises the player collision system from the sidewalk to the cheese counter and back. The optional `--across` value gives a horizontal field of view in degrees for that capture session. It leaves the game defaults alone. Camera angles labelled with a photo ID estimate the viewpoint and may differ in height, lens, season and lighting. Matched cameras use the same world pose and hour. People, parked vehicles and shadows can vary. Compare the fixed features at the same distance. Test oblique views as well as frontal shots to catch floating signs and slivers of old walls.
 
 ## Next accuracy pass
 

@@ -11,6 +11,7 @@ import { BEYOND, PLACES, type Spot } from './app/places.ts';
 import { fetchCity } from './app/world.ts';
 import { Simulation } from './app/simulation.ts';
 import { lastOne } from './shared/calendar.ts';
+import { setMarketView } from './app/market-views.ts';
 import { fetchFirst } from './app/first.ts';
 import { unanswered } from './shared/ask.ts';
 import { breathe } from './shared/breathe.ts';
@@ -27,6 +28,7 @@ const oneOf = <T extends string>(k: string, all: readonly T[]): T | undefined =>
 /** A phone or a tablet: the most likely to run out of memory. */
 const pocket = LEAN;
 const q = new URLSearchParams(location.search), num = (k: string, d: number) => { const v = q.get(k), n = v ? Number(v) : NaN; return Number.isFinite(n) ? n : d; }, root = document.getElementById('hud')!;
+setMarketView(q);
 
 async function boot(): Promise<void> {
   if (pocket) {
