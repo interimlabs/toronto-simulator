@@ -17,7 +17,7 @@ import { packGeo } from './pack.ts';
 import { reliefOf, type Relief } from './relief.ts';
 
 /** What somebody on foot climbs onto; posts and umbrellas are only in the way. */
-const CLIMB = new Set(['two', 'four', 'high', 'two_shut', 'four_shut', 'high_shut', 'planter', 'box', 'bar', 'deck', 'picnic', 'chair_blue', 'chair_teal', 'chair_red', 'chair_black']);
+const CLIMB = new Set(['two', 'four', 'high', 'two_shut', 'four_shut', 'high_shut', 'planter', 'box', 'bar', 'deck', 'film_block', 'film_panel', 'picnic', 'chair_blue', 'chair_teal', 'chair_red', 'chair_black']);
 export interface PatioHost { objects: Objects; collider: { circle(x: number, z: number, r: number): void; block(shape: Relief, x: number, y: number, z: number, yaw: number): void; mark(): [number, number]; stow(from: [number, number], to: [number, number], away: boolean): void }; /** What gives way to a car. */ knocked?: Knocked | null }
 
 /** So many single pieces there are for sets that lie about, and what kind of thing each is. */

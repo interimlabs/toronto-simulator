@@ -3,7 +3,7 @@
  * The shader (front.wgsl) only draws what is written here; `Shop` there holds the same layout.
  */
 import { FacadeStyle, type BuildingRec, type ShopRec } from '../shared/city-types.ts';
-import { ROOM_NAMES, SHOP_TYPES, pierOf, shopDoor, shopHours, shopRand, shopRoom, shopSeed, shopType, type RoomName, type ShopType } from '../shared/shops.ts';
+import { ROOM_NAMES, SHOP_TYPES, threshold, pierOf, shopDoor, shopHours, shopRand, shopRoom, shopSeed, shopType, type RoomName, type ShopType } from '../shared/shops.ts';
 import type { RoomsFile } from '../shared/rooms.ts';
 
 /** A shop as the city built it. `i` = its place in buildings.json. */
@@ -87,22 +87,28 @@ const luma = (c: string): number => { const n = hex(c), f = (s: number) => (((n 
 export function buildFronts(placed: readonly PlacedShop[], rooms: RoomsFile | null, glazing: Glazing | null): { shops: ArrayBuffer; stickers: Float32Array; stickerCount: number } {
   const out = new ArrayBuffer(Math.max(1, placed.length) * SHOP_BYTES), f = new Float32Array(out), u = new Uint32Array(out), notes: number[] = [];
   placed.forEach(({ s, i, b }, n) => {
-    const q = shopSeed(s), r = (salt: number) => shopRand(q, 40 + salt), pick = <T,>(l: readonly T[], salt: number): T => l[Math.floor(r(salt) * l.length)]!, type = shopType(s), D = DRESS[type], W = s.u1 - s.u0, head = headOf(b.groundH), low = head < 2.6, old = !MODERN.has(b.style);
+    const q = shopSeed(s), r = (salt: number) => shopRand(q, 40 + salt), pick = <T,>(l: readonly T[], salt: number): T => l[Math.floor(r(salt) * l.length)]!, type = shopType(s), D = DRESS[type], W = s.u1 - s.u0, rise = threshold(s), head = headOf(b.groundH) - rise, low = head < 2.6, old = !MODERN.has(b.style);
     // which kind of front
     const chance = Object.entries(D.looks).map(([k, v]) => [k as Look, v * (k === 'wood' && !old ? 0.22 : k === 'garage' && (W < 4.5 || low) ? 0 : k === 'glass' && old ? 0.7 : 1)] as const), all = chance.reduce((a, [, v]) => a + v, 0) || 1; let k = r(0) * all, look: Look = chance[0]![0]; for (const [l, v] of chance) { if (v > 0) { look = l; if (k < v) break; k -= v; } }
+    const front = s.front;
+    if (front?.look) look = front.look;
     const has = (x: Flag, salt: number) => r(salt) < (D.flags?.[x] ?? 0), board = glazing?.boards.get(i), wood = look === 'wood', night = look === 'night', flags = new Set<Flag>();
-    const frameTone = wood || night ? pick(D.paints ?? D.frames ?? DARK, 1) : pick(D.frames ?? DARK, 1), same = wood && board && luma(board) < 0.5 && r(2) < 0.75, shown = SHOWN[`${b.osm}:${s.e}:${Math.floor(s.u0)}`], frame: Paint = shown ? P[shown] : same ? [board, 0.34] : P[frameTone];
-    const covers = D.base ?? ['panel'], cover: Cover = wood ? (r(3) < 0.75 ? 'raised' : pick(covers, 4)) : night && r(3) < 0.6 ? 'panel' : pick(covers, 4), tiled = cover === 'subway' || cover === 'mosaic';
-    const coverTone = tiled ? pick(D.tiles ?? TILE, 5) : cover === 'brick' ? pick(['#6b3a2a', '#7a4632', '#3a2a24', '#8a6a4e'], 5) : cover === 'granite' ? pick(['#2b2c2e', '#4a4644', '#6b5a52', '#1c1d1f', '#77726b'], 5) : cover === 'marble' ? pick(['#d8d5cd', '#cfc9bd', '#2a2b2d'], 5) : cover === 'boards' ? pick([P.oak[0], P.walnut[0], P.cedar[0], '#1f1f20', '#6f6a62'], 5) : cover === 'raised' ? frame[0] : r(5) < 0.7 ? frame[0] : pick(['#8f9294', '#3a3c3f', '#c9c7c0'], 6);
+    const frameTone = wood || night ? pick(D.paints ?? D.frames ?? DARK, 1) : pick(D.frames ?? DARK, 1), same = wood && board && luma(board) < 0.5 && r(2) < 0.75, shown = SHOWN[`${b.osm}:${s.e}:${Math.floor(s.u0)}`], frame: Paint = front ? [front.frame, 0.38] : shown ? P[shown] : same ? [board, 0.34] : P[frameTone];
+    const covers = D.base ?? ['panel'], cover: Cover = front?.cover ?? (wood ? (r(3) < 0.75 ? 'raised' : pick(covers, 4)) : night && r(3) < 0.6 ? 'panel' : pick(covers, 4)), tiled = cover === 'subway' || cover === 'mosaic';
+    const coverTone = front?.base ?? (tiled ? pick(D.tiles ?? TILE, 5) : cover === 'brick' ? pick(['#6b3a2a', '#7a4632', '#3a2a24', '#8a6a4e'], 5) : cover === 'granite' ? pick(['#2b2c2e', '#4a4644', '#6b5a52', '#1c1d1f', '#77726b'], 5) : cover === 'marble' ? pick(['#d8d5cd', '#cfc9bd', '#2a2b2d'], 5) : cover === 'boards' ? pick([P.oak[0], P.walnut[0], P.cedar[0], '#1f1f20', '#6f6a62'], 5) : cover === 'raised' ? frame[0] : r(5) < 0.7 ? frame[0] : pick(['#8f9294', '#3a3c3f', '#c9c7c0'], 6));
     // measures
-    const [s0, s1] = D.sill ?? (wood ? [0.5, 0.72] : look === 'glass' ? [0.05, 0.1] : look === 'garage' ? [0, 0] : look === 'grid' ? [0.35, 0.75] : [0.1, 0.55]), sill = (look === 'garage' ? 0 : s0 + (s1 - s0) * r(7)) + 0.15, door = shopDoor(s), pilaster = wood || (tiled && r(8) < 0.55) || ((cover === 'granite' || cover === 'marble') && r(8) < 0.4);
-    const wide = W > 4.1, nd = !wide || look === 'garage' || type === 'club' ? (type === 'club' ? 0.5 : 0) : wood ? 0.8 + 0.5 * r(9) : r(10) < (D.recess ?? 0.3) ? 0.5 + 0.8 * r(9) : 0, margin = nd > 0 ? clamp((W - door.w) * (0.06 + 0.1 * r(11)), 0.1, 0.6) : 0, pier = pilaster ? Math.max(pierOf(s), Math.min(0.2, W * 0.05)) : pierOf(s);
+    const [s0, s1] = D.sill ?? (wood ? [0.5, 0.72] : look === 'glass' ? [0.05, 0.1] : look === 'garage' ? [0, 0] : look === 'grid' ? [0.35, 0.75] : [0.1, 0.55]), sill = front?.sill ?? ((look === 'garage' ? 0 : s0 + (s1 - s0) * r(7)) + 0.15), door = shopDoor(s), pilaster = wood || (tiled && r(8) < 0.55) || ((cover === 'granite' || cover === 'marble') && r(8) < 0.4);
+    const wide = W > 4.1, nd = front?.door || !wide || look === 'garage' || type === 'club' ? (type === 'club' ? 0.5 : 0) : wood ? 0.8 + 0.5 * r(9) : r(10) < (D.recess ?? 0.3) ? 0.5 + 0.8 * r(9) : 0, margin = nd > 0 ? clamp((W - door.w) * (0.06 + 0.1 * r(11)), 0.1, 0.6) : 0, pier = pilaster ? Math.max(pierOf(s), Math.min(0.2, W * 0.05)) : pierOf(s);
     const zf = look === 'glass' ? 0.06 : wood ? 0.08 : night ? 0.1 : 0.08 + 0.1 * r(12), bars = look === 'grid' ? [0.42 + 0.3 * r(13), 4 + Math.floor(r(14) * 2), 0.025, 0.04] : look === 'slats' ? [0.14 + 0.08 * r(13), 1, 0.04, 0.05] : look === 'garage' ? [0.8 + 0.3 * r(13), 4 + Math.floor(r(14) * 2), 0.05, 0.05] : wood ? [1.1 + 0.9 * r(13), 1, 0.06, 0.05] : look === 'glass' ? [1.6 + 1.2 * r(13), 1, 0.01, 0] : night ? [0.9 + 0.6 * r(13), 1, 0.05, 0.05] : [1.2 + 0.9 * r(13), 1, 0.05, 0.06 + 0.03 * r(14)];
+    if (front?.pane) bars[0] = front.pane;
     const transom = head > 2.75 && look !== 'grid' && look !== 'garage' && look !== 'glass' && look !== 'slats' ? (wood || r(15) < 0.45 ? 2.36 + 0.14 * r(16) : 0) : 0, light = pick(D.glow ?? ['#e9dfc8', '#8c1c20', '#24432f'], 17);
     // extras
     for (const [x, salt] of [['grille', 20], ['strip', 21], ['cafe', 22], ['drapes', 23], ['pulse', 24], ['blind', 25], ['film', 26], ['nightlight', 27], ['ajar', 28], ['paper', 29]] as const) if (has(x, salt)) flags.add(x);
     if (look === 'garage' || look === 'slats') { flags.delete('cafe'); flags.delete('film'); flags.delete('blind'); } if (wood) { flags.delete('strip'); if (r(18) < 0.8) flags.add('cornice'); } if (transom > 0 && has('leaded', 29)) flags.add('leaded'); if (pilaster) flags.add('pilaster');
-    if (door.w > 1.4) flags.add('two'); if (door.w > 1.4 && !wood && !night && !shown && has('slide', 30)) flags.add('slide');
+    if (front) {
+      for (const key of ['grille', 'paper', 'drapes', 'blind', 'film', 'strip', 'leaded', 'cornice'] as const) flags.delete(key);
+    }
+    if (door.w > 1.4) flags.add('two'); if (door.w > 1.4 && !wood && !night && !shown && !front && has('slide', 30)) flags.add('slide');
     // the room: natural size, cut where the shop is narrower. Much wider shops show one end of it left of a bar or the door, and the other end right of it
     const room: RoomName = shopRoom(s), facts = rooms?.rooms[room], size = facts?.room ?? [6, 3.4, 7], fixed = facts?.mirror === false; if (!fixed && r(31) < 0.5) flags.add('mirror'); if (W > size[0] * 1.16) flags.add('double'); if (facts?.pulse) flags.add('pulse');
     const layer = rooms ? Math.max(0, rooms.order.indexOf(room)) : ROOM_NAMES.indexOf(room), [open, close] = shopHours(s);
@@ -111,9 +117,9 @@ export function buildFronts(placed: readonly PlacedShop[], rooms: RoomsFile | nu
     // bars and door posts near the middle hide where the two ends meet
     const lines = [w0, w1]; for (const [p, q] of [[pier, w0], [w1, W - pier]] as const) { const m = Math.max(1, Math.round((q - p) / bars[0]!)); if (q - p > 0.3) for (let j = 1; j < m; j++) lines.push(p + ((q - p) * j) / m); } const cut = lines.reduce((b, v) => (Math.abs(v - W / 2) < Math.abs(b - W / 2) ? v : b), W * 0.3);
     const free = z - a, top = (transom || head) - SHOP_FLOOR, floor = sill - SHOP_FLOOR + 0.08, fine = look === 'grid' || look === 'slats', m = fine ? Math.max(1, Math.round(free / 1.1)) : Math.max(1, Math.round((z - a) / gap)), step = free / m, used: [number, number, number, number][] = [];
-    const list = STUCK[type] ?? {}; let salt = 50; const stick = (p: Pic, x: number, y: number, w: number, h: number) => { const ps = glazing!.pageSize, [page, px, py, pw, ph] = p.rect; notes.push(x, y, w, h, page + px / ps, py / ps, pw / ps, ph / ps); count++; };
-    // the house number, on the glass over the door (its leaves end at 2.13 m, see doorWall in front.wgsl)
-    const no = glazing?.numbers.get(i), lintel = Math.min(2.13, head - SHOP_FLOOR - 0.12), light0 = head - SHOP_FLOOR - lintel; if (no && look !== 'garage') { const k = Math.min(1, (light0 - 0.1) / no.h, (door.w - 0.12) / no.w); if (k > 0.55) stick(no, door.u - s.u0, lintel + Math.min(light0 / 2, 0.3), (no.w * k) / 2, (no.h * k) / 2); }
+    const list = front ? {} : STUCK[type] ?? {}; let salt = 50; const stick = (p: Pic, x: number, y: number, w: number, h: number) => { const ps = glazing!.pageSize, [page, px, py, pw, ph] = p.rect; notes.push(x, y, w, h, page + px / ps, py / ps, pw / ps, ph / ps); count++; };
+    // Surveyed fronts carry their own numbers. A split unit may otherwise inherit a neighbour’s.
+    const no = front ? undefined : glazing?.numbers.get(i), lintel = Math.min(2.13, head - SHOP_FLOOR - 0.12), light0 = head - SHOP_FLOOR - lintel; if (no && look !== 'garage') { const k = Math.min(1, (light0 - 0.1) / no.h, (door.w - 0.12) / no.w); if (k > 0.55) stick(no, door.u - s.u0, lintel + Math.min(light0 / 2, 0.3), (no.w * k) / 2, (no.h * k) / 2); }
     for (const [names, odds] of Object.entries(list)) {
       const go = r(salt++) < odds, q = r(salt++), l = names.split('|'), name = l[Math.floor(q * l.length)]!, pic = glazing?.stickers[name]; if (!go || !pic || count >= 8) continue;
       const kind = name.replace(/_.*/, ''), leaf = LEAF[kind], k = leaf !== undefined || kind === 'hours' ? 1 : Math.min(1, (step - 0.14) / pic.w), w = (pic.w * k) / 2, h = (pic.h * k) / 2; if (k < 0.62) continue; let y = kind === 'open' ? top - 0.12 - h : kind === 'hours' ? 1.38 : leaf ?? 1.5; if (leaf === undefined) y = Math.min(Math.max(y, floor + h), top - 0.06 - h);
@@ -123,8 +129,8 @@ export function buildFronts(placed: readonly PlacedShop[], rooms: RoomsFile | nu
     }
     // the record
     const o = n * 16, mask = [...flags].reduce((m, x) => m | (1 << F[x]), 0), byte = (v: number) => Math.round(clamp(v, 0, 255)); f[o] = s.u0; f[o + 1] = s.u1; f[o + 2] = door.u - s.u0; f[o + 3] = door.w;
-    u[o + 4] = (layer | (LOOK[look] << 8) | mask) >>> 0; u[o + 5] = q; u[o + 6] = byte(open * 8) | (byte(close * 8) << 8) | (byte(r(32) * 255) << 16); u[o + 7] = 0;
-    u[o + 8] = finish(frame); u[o + 9] = (hex(coverTone) | (COVER[cover] << 24)) >>> 0; const plank = !wood && !night && cover === 'boards' && r(33) < 0.6; u[o + 10] = finish(board && !plank ? [board, 0.4] : plank ? [coverTone, 0.5] : wood || night ? frame : r(34) < 0.6 ? frame : ['#1d1e20', 0.45], plank); u[o + 11] = hex(light);
+    u[o + 4] = (layer | (LOOK[look] << 8) | mask) >>> 0; u[o + 5] = q; u[o + 6] = byte(open * 8) | (byte(close * 8) << 8) | (byte(r(32) * 255) << 16) | (byte(rise * 100) << 24); u[o + 7] = 0;
+    u[o + 8] = finish(frame); u[o + 9] = (hex(coverTone) | (COVER[cover] << 24)) >>> 0; const plank = !wood && !night && cover === 'boards' && r(33) < 0.6; u[o + 10] = finish(front ? frame : board && !plank ? [board, 0.4] : plank ? [coverTone, 0.5] : wood || night ? frame : r(34) < 0.6 ? frame : ['#1d1e20', 0.45], plank); u[o + 11] = hex(light);
     u[o + 12] = (byte(sill * 50) | (byte(head * 50) << 8) | (byte(transom * 50) << 16) | (byte(pier * 100) << 24)) >>> 0;
     u[o + 13] = (byte(bars[0]! * 50) | (clamp(bars[1]!, 1, 15) << 8) | (Math.round(clamp(bars[2]! * 200, 0, 15)) << 12) | (Math.round(clamp(zf * 50, 0, 15)) << 16) | (Math.round(clamp(nd * 10, 0, 15)) << 20) | (Math.round(clamp(margin * 20, 0, 15)) << 24) | (Math.round(clamp(bars[3]! * 100, 0, 15)) << 28)) >>> 0;
     u[o + 14] = (byte(size[0] * 25) | (byte(size[1] * 25) << 8) | (byte(size[2] * 25) << 16) | (byte((flags.has('double') ? cut / W : r(35)) * 255) << 24)) >>> 0; u[o + 15] = (first | (count << 28)) >>> 0;

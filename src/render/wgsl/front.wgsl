@@ -2,7 +2,7 @@
 // of the wall, frames and bars behind it, the glass behind those, an entrance set back into the shop, and the room at the end.
 struct Shop {
   /** from the first corner of the wall */ u0: f32, u1: f32, /** middle and width of the door, from u0 */ door: f32, doorW: f32,
-  /** 0-7 room, 8-11 look, then flags */ kind: u32, seed: u32, /** opening and closing time in 1/8 h, 16-23 strength of its lamps */ hours: u32, /** 0-7 place of its pictures + 1, 8-15 how far they have faded in; 16-23 while somebody is at the door: 1 + its place in `doorsNow`; 24-31 how far the room as a solid thing has come in */ slot: u32,
+  /** 0-7 room, 8-11 look, then flags */ kind: u32, seed: u32, /** opening and closing time in 1/8 h, 16-23 lamp strength, 24-31 door rise (cm) */ hours: u32, /** 0-7 place of its pictures + 1, 8-15 how far they have faded in; 16-23 while somebody is at the door: 1 + its place in `doorsNow`; 24-31 how far the room as a solid thing has come in */ slot: u32,
   /** colours with 8 bits of finish on top */ frame: u32, base: u32, accent: u32, light: u32,
   /** sill, top of the glass, bar above the door (2 cm each), pier (cm) */ size: u32, /** spacing of bars (2 cm), rows, width of bars (5 mm), their depth (cm); frame plane (2 cm), entrance depth (10 cm) and margin (5 cm) */ grid: u32,
   /** width, height, depth of the room (4 cm); which part of it is seen, or where a wide shop starts to show its other end */ room: u32, /** first sticker, 28-31 how many */ notes: u32,
@@ -112,7 +112,10 @@ var<private> gAskP: vec3f;
 var<private> gAskD: vec3f;
 fn askRoom(p: vec3f, d: vec3f, tint: vec3f) { gAskP = p; gAskD = vec3f(d.x, d.y, -d.z); gAsk = vec4f(tint, 0.0); }
 fn shopFront(B: Bldg, style: u32, sh: Shop, u: f32, y: f32, d: vec3f, L: vec3f, fp: vec2f, rnd: f32, dx: vec2f, dy: vec2f) -> Surf {
-  gAsk = vec4f(0.0); gDeep = 0.0; gFar = 0.0; var s = storefront(B, style, sh, u, y, d, L, fp, rnd, dx, dy); if (gDeep > 0.0) { gBack = gDeep; }
+  gAsk = vec4f(0.0); gDeep = 0.0; gFar = 0.0;
+  // Top byte of hours = rise in centimetres above the ordinary pavement.
+  let level = y - b8(sh.hours, 24u) * 0.01;
+  var s = storefront(B, style, sh, u, level, d, L, fp, rnd, dx, dy); if (gDeep > 0.0) { gBack = gDeep; }
   if (any(gAsk > vec4f(0.0))) { let c = shopRoom(sh, gAskP, gAskD, fp.y, shopLamps(sh, shopOpen(sh))) * seeIn(-d.z); s.emissive += c * gAsk.rgb + lum(c) * gAsk.a; }
 #if defined(ROOMS) && defined(FRONTS)
   if (gDeep != 0.0 && atDoor(sh) > 0u) { // somebody on their way in or out: in the entrance the street lights them like everybody else, further in the room does

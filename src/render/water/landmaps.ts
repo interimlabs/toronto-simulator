@@ -2,6 +2,7 @@
  * Turns the land-cover picture into maps the shaders can blend, and plants the trees. Runs in a worker, because six million
  * texels would otherwise stop the picture on screen for a moment.
  */
+import { DOWNTOWN } from '../../shared/sheets.ts';
 import { ask } from '../../shared/ask.ts';
 import { AROUND } from '../../shared/around.ts';
 import { at } from '../../shared/at.ts';
@@ -95,6 +96,16 @@ export function work(): void {
       let seed = 0;
       for (let i = 0; i < raw.n; i++) {
         const x = raw.place(raw.x, i), z = raw.place(raw.z, i), hu = raw.hu[i]! / 10, hv = raw.hv[i]! / 10, a = (raw.a[i]! / 256) * Math.PI, eaves = raw.eaves[i]! / 10, rise = raw.rise[i]! / 20, f = raw.flags[i]!, roof = f & 3, front = (f >> 2) & 3, kind = (f >> 4) & 7, first = !(f & 128); if (first) seed = Math.floor(rnd(raw.x[i]!, raw.z[i]!, 40) * 65536);
+        // Retail units on the last block south of Oxford now have real
+        // storefronts. Supersede the six specific background boxes only.
+        // Test after setting seed so the next annex retains its own colour.
+        if (DOWNTOWN && (
+          (x === -1369 && z === -1451.4 && hu === 6.9 && hv === 4.2) ||
+          (x === -1376.4 && z === -1456.8 && hu === 2.8 && hv === 1.4) ||
+          (x === -1370 && z === -1461.4 && hu === 6.8 && hv === 1.6) ||
+          (x === -1400.4 && z === -1453.8 && hu === 7.4 && hv === 5.8) ||
+          (x === -1397.8 && z === -1445.8 && hu === 4.4 && hv === 2.2) ||
+          (x === -1406.2 && z === -1445.8 && hu === 2.4 && hv === 2))) continue;
         const own = (k: number) => rnd(raw.x[i]!, raw.z[i]!, k), pitched = roof === Roof.Gable || roof === Roof.Hip, area = hu * hv * 4, small = !first && area < 45, pick = Math.floor((kind === K.House && first ? own(41) : rnd(seed, 1, 41)) ** (pitched ? 1.3 : kind === K.House ? 1 : 0.75) * 7.99), tone = roof === Roof.Lean ? 0 : pick;
         box(x, z, hu, hv, a, eaves, rise, roof, front, roof === Roof.Lean ? K.Porch : kind, tone, seed, small ? 2 : area > 420 || eaves > 11 ? 0 : 1); if (!inBox(townBox, x, z)) continue; stamp(x, z, hu, hv, a, eaves + rise * 0.55, (pitched ? shade : tar)[tone]!);
         const c = Math.cos(a), s = Math.sin(a), at = (u: number, v: number): [number, number] => [x + u * c - v * s, z + u * s + v * c], fu = front === 0 ? 1 : front === 1 ? -1 : 0, fv = front === 2 ? 1 : front === 3 ? -1 : 0, deep = fu ? hu : hv, wide = fu ? hv : hu;

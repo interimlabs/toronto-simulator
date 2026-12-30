@@ -7,6 +7,7 @@ import { downtown } from './sheets.ts';
 
 /** x0, z0, x1, z1 */
 const OWN: readonly (readonly [number, number, number, number])[] = downtown([
+  [-1376.29, -1444.31, -1374.02, -1434.7], // El Trompo and Tortillería have two shorter terraces with door gaps (K24).
   [-414.4, -171.3, -388.4, -168.4], [-389.3, -216, -387.7, -181.4], // Union Building, 212 King Street West: porch, landing and terrace on King Street, terrace on Simcoe Street
 ]);
 export const ownGround = (x: number, z: number): boolean => OWN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);

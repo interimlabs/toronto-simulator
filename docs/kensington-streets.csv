@@ -1,0 +1,122 @@
+shop_id,unit,wall id,edge,street,x_m,z_m,normal_x,normal_z,model_front_m,model_wall_to_kerb_m,model_road_cut_m,model_nominal_road_m,section
+3866,Global Cheese,w414727963,4,Kensington Avenue,-1281.47,-1263.15,0.99987,0.01586,7.72,3.17,6.22,6.10,regular
+4108,Blissie,w414727963,4,Kensington Avenue,-1281.37,-1269.03,0.99987,0.01586,4.04,3.17,6.24,6.10,regular
+3867,"Love, Calista",w414727963,4,Kensington Avenue,-1281.29,-1274.13,0.99987,0.01586,6.16,3.18,6.26,6.10,regular
+3868,"Love, Calista",w414727963,5,Baldwin Street,-1284.85,-1277.44,0.01459,-0.99989,6.53,3.64,5.51,5.50,regular
+4109,Laya Skye Jewelry,w414727963,5,Baldwin Street,-1290.40,-1277.52,0.01459,-0.99989,4.57,3.66,5.52,5.50,regular
+3641,Cheese Magic,w414728054,1,Baldwin Street,-1296.07,-1289.75,-0.00887,0.99996,4.58,2.94,5.53,5.50,regular
+3642,Coal And Curry,w414728054,1,Baldwin Street,-1291.12,-1289.70,-0.00887,0.99996,5.32,2.99,5.52,5.50,regular
+3643,Tacos 101,w414728054,1,Baldwin Street,-1286.39,-1289.66,-0.00887,0.99996,4.15,3.03,5.51,5.50,regular
+3640,Sanagan's Meat Locker,w292084328,1,Baldwin Street,-1279.31,-1289.60,-0.00850,0.99996,9.05,3.11,7.31,5.50,kerb transition
+3639,Aion Amor,w414727970,1,Baldwin Street,-1272.12,-1289.54,-0.00806,0.99997,4.60,,,5.50,junction or no opposite kerb
+3638,Blackbird Baking Co,w414727974,1,Baldwin Street,-1265.94,-1289.49,-0.00945,0.99996,7.05,3.24,5.55,5.50,regular
+3637,Heartbreak Chef,w414727998,1,Baldwin Street,-1258.64,-1289.42,-0.00834,0.99997,6.83,3.32,5.54,5.50,regular
+3636,House of Moses,w414727983,3,Baldwin Street,-1250.87,-1288.75,-0.00882,0.99996,7.58,2.80,5.54,5.50,regular
+4110,Frank Ranalli's Pizza & Sandwich,w414727984,3,Baldwin Street,-1297.06,-1277.66,0.01220,-0.99993,7.98,3.63,5.53,5.50,regular
+3861,Woof Dawg Hotdog,w414727984,3,Baldwin Street,-1303.43,-1277.74,0.01220,-0.99993,4.77,3.66,5.55,5.50,regular
+3862,Golden Patty,w414728035,3,Baldwin Street,-1311.01,-1277.90,0.01869,-0.99983,4.12,3.63,5.56,5.50,regular
+3850,Jimmy's Coffee,w414728020,3,Baldwin Street,-1330.55,-1278.56,0.02034,-0.99979,3.28,3.40,5.49,5.50,regular
+3851,Vida,w414728020,3,Baldwin Street,-1334.51,-1278.30,0.01671,-0.99986,3.43,3.76,5.47,5.50,regular
+3848,Flaming Vintage,w414727976,3,Baldwin Street,-1338.50,-1278.52,0.01282,-0.99992,3.74,3.64,5.45,5.50,regular
+3645,Tom's Place,w414727961,3,Baldwin Street,-1318.23,-1289.80,-0.00862,0.99996,14.00,2.57,5.57,5.50,regular
+3073,Inky Dinky,w414728015,1,Baldwin Street,-1356.22,-1291.59,-0.03313,0.99945,5.40,3.52,5.47,5.50,regular
+3856,Ugly Delicious,w203542710,3,Baldwin Street,-1349.92,-1278.73,0.02409,-0.99971,3.99,3.71,5.44,5.50,regular
+3094,Tortillería El Trompo,w292084717,0,Augusta Avenue,-1373.63,-1441.80,-0.99999,-0.00450,4.63,6.06,7.35,7.40,regular
+3095,El Trompo,w292084717,0,Augusta Avenue,-1373.65,-1436.80,-0.99999,-0.00450,5.37,6.04,7.38,7.40,regular
+3096,Orbital Arts,w292084717,0,Augusta Avenue,-1373.68,-1431.64,-0.99999,-0.00450,4.94,6.03,7.40,7.40,regular
+3101,Bungalow,w414728031,0,Augusta Avenue,-1373.65,-1421.66,-0.99999,-0.00415,9.27,6.13,7.39,7.40,regular
+3100,The Burgernator,w414727980,0,Augusta Avenue,-1373.68,-1414.63,-0.99999,-0.00451,4.27,6.16,7.38,7.40,regular
+3099,Birria Catrina,w414728009,0,Augusta Avenue,-1373.71,-1407.13,-0.99999,-0.00379,10.20,6.19,7.37,7.40,regular
+4111,Dentist,w414728037,0,Augusta Avenue,-1373.74,-1398.63,-0.99999,-0.00464,6.15,6.22,7.37,7.40,regular
+3104,Public Butter,w292084227,6,Augusta Avenue,-1394.20,-1422.15,0.99993,0.01224,8.50,7.02,7.39,7.40,regular
+3103,Eloquence Tattoo,w292084227,6,Augusta Avenue,-1394.28,-1415.10,0.99993,0.01224,5.60,7.06,7.38,7.40,regular
+3097,The Organic Press,w414727994,0,Augusta Avenue,-1378.58,-1382.22,-0.99994,0.01054,14.58,1.51,7.35,7.40,regular
+3130,Kensington Kitchen,w373502057,0,Augusta Avenue,-1378.82,-1358.54,-0.99998,-0.00618,10.97,1.40,7.36,7.20,regular
+3132,Kensington Kitchen,w373502057,7,,-1375.68,-1364.19,0.00305,-1.00000,5.52,,,,side or diagonal
+3146,Eative Film Cafe,w414728050,3,Augusta Avenue,-1389.03,-1356.70,0.99988,0.01575,10.43,1.43,7.35,7.20,regular
+4112,Eative Film Cafe,w414728050,4,,-1390.20,-1363.34,0.70284,-0.71135,3.21,,,,side or diagonal
+4113,Daniel Safety Workwear,w414728044,2,Augusta Avenue,-1389.18,-1347.46,0.99986,0.01690,7.37,1.53,7.30,7.20,regular
+2601,Carlos House of Spice,w264538349,6,Augusta Avenue,-1390.43,-1246.37,0.99998,-0.00620,8.40,2.16,7.34,7.40,regular
+2600,Pizzeria Via Mercanti,w264538349,6,Augusta Avenue,-1390.38,-1237.80,0.99998,-0.00620,8.73,2.04,7.35,7.40,regular
+4114,Lao-Chinese Association of Ontario,w203542710,0,Augusta Avenue,-1374.46,-1239.35,-0.99975,-0.02228,3.27,6.51,7.35,7.40,regular
+4115,Fu-Kien Society of Ontario,w804618128,1,Augusta Avenue,-1374.43,-1126.00,-0.99980,-0.01977,10.30,7.23,7.36,7.30,regular
+3864,Tutti Frutti,w414727986,2,Kensington Avenue,-1282.00,-1239.95,0.99983,0.01822,4.58,3.31,6.12,6.10,regular
+3865,Bazaar,w414728052,2,Kensington Avenue,-1281.72,-1246.13,0.99995,0.00969,4.80,3.13,6.15,6.10,regular
+4116,Vintage Depot,w414728016,2,Kensington Avenue,-1281.65,-1251.63,0.99980,0.02020,3.64,3.16,6.17,6.10,regular
+3863,Tres Piggies,w414728016,2,Kensington Avenue,-1281.51,-1255.51,0.99978,0.02088,3.67,3.08,6.19,6.10,regular
+2584,Tribal Eye,w414740480,0,Kensington Avenue,-1267.88,-1250.55,-0.99939,-0.03483,9.98,4.46,6.17,6.10,regular
+4117,Kensington Market,w264857474,2,Kensington Avenue,-1282.17,-1225.45,0.99992,0.01253,4.47,3.22,6.08,6.10,regular
+4118,Exile,w264857475,6,Kensington Avenue,-1282.11,-1230.56,0.99993,0.01167,5.07,3.26,6.08,6.10,regular
+3860,Sunnys Chinese,w264857475,6,Kensington Avenue,-1282.07,-1234.24,0.99993,0.01167,2.28,3.28,6.10,6.10,regular
+4119,Kensington Variety,w414728018,2,Kensington Avenue,-1281.99,-1220.15,0.99955,0.03014,3.12,2.91,6.10,6.10,regular
+3093,Mystik Cafe,w414728018,2,Kensington Avenue,-1282.08,-1217.37,0.99955,0.03014,2.44,2.93,6.11,6.10,regular
+2580,Kensington Fruit Market,w414727966,2,Kensington Avenue,-1270.96,-1216.29,-0.99952,-0.03109,12.19,2.10,6.11,6.10,regular
+4120,Kensington Fruit Market,w414727966,3,Kensington Avenue,-1269.44,-1207.21,-0.85358,0.52096,6.26,4.21,9.05,6.10,oblique
+2581,Kensington Fruit Market,w414727966,4,,-1262.42,-1204.20,-0.03774,0.99929,10.20,,,,side or diagonal
+4121,Lost Gen Vintage,w414727962,0,,-1269.93,-1192.90,-0.46587,-0.88485,3.09,,,,side or diagonal
+4122,Lost Gen Vintage,w414727962,1,Kensington Avenue,-1272.03,-1190.85,-0.90433,-0.42684,2.44,2.14,7.53,6.10,oblique
+4123,Lost Gen Vintage,w414727962,2,Kensington Avenue,-1272.63,-1186.73,-0.99999,-0.00491,5.14,1.96,6.20,6.10,regular
+3141,Tibet Cafe,w414727962,2,Kensington Avenue,-1272.67,-1179.90,-0.99999,-0.00491,8.53,1.99,6.16,6.10,regular
+3875,Dreamland Hair Salon,w414740468,0,Kensington Avenue,-1268.16,-1053.28,-0.99999,-0.00388,4.80,6.92,6.02,6.10,regular
+3111,Kensington Socials,w414727960,2,Augusta Avenue,-1389.94,-1290.58,0.99975,0.02220,6.36,1.97,10.01,7.20,kerb transition
+3112,Marry Me Mochi,w414727960,2,Augusta Avenue,-1389.81,-1296.03,0.99975,0.02220,4.54,1.88,7.35,7.20,regular
+3113,Berry Mexican,w414728025,2,Augusta Avenue,-1389.77,-1301.09,0.99999,-0.00337,4.60,1.86,7.32,7.20,regular
+3114,Chicken Chipotle,w414728025,2,Augusta Avenue,-1389.78,-1305.69,0.99999,-0.00337,4.60,1.90,7.30,7.20,regular
+3115,Momo Kensington Market,w414728025,2,Augusta Avenue,-1389.80,-1310.51,0.99999,-0.00337,5.04,1.95,7.28,7.20,regular
+3116,Ko'ox Hana,w414728012,2,Augusta Avenue,-1389.34,-1316.45,0.99971,0.02395,5.90,1.52,7.25,7.20,regular
+3136,Grace Hair Salon,w804618138,5,Augusta Avenue,-1395.91,-1054.34,1.00000,-0.00268,9.79,6.40,7.45,7.30,regular
+3135,Bike House,w804618138,5,Augusta Avenue,-1395.87,-1040.67,1.00000,-0.00268,6.38,6.27,7.48,7.30,regular
+3685,Yekun,w292084132,2,Augusta Avenue,-1395.87,-1065.83,0.99991,0.01343,8.50,6.43,7.43,7.30,regular
+4124,Vintage Outlet,w292084132,2,Augusta Avenue,-1395.75,-1074.51,0.99991,0.01343,8.68,6.37,13.28,7.30,kerb transition
+3686,H.T. Coin Laundry,w292084133,2,Augusta Avenue,-1395.64,-1082.83,0.99991,0.01359,7.00,6.32,7.40,7.30,regular
+3687,Casa Morales,w292084131,2,Augusta Avenue,-1395.52,-1091.58,0.99990,0.01381,9.78,6.25,7.40,7.30,regular
+3688,Midnight Arcade,w823505690,8,Augusta Avenue,-1395.23,-1108.97,0.99996,0.00879,7.60,6.07,7.39,7.30,regular
+3873,Vintage clothing,w414740468,0,Kensington Avenue,-1268.06,-1058.77,-0.99999,-0.00535,5.21,6.99,6.06,6.10,regular
+4125,Tibetan Village,w414740481,6,Kensington Avenue,-1288.13,-1082.21,0.99999,0.00410,5.90,7.08,6.10,6.10,regular
+3696,Hi Vintage,w414740481,6,Kensington Avenue,-1288.16,-1076.29,0.99999,0.00410,5.93,7.07,6.11,6.10,regular
+3697,Urban Catwalk,w414740473,10,Kensington Avenue,-1288.18,-1094.62,0.99999,0.00384,4.85,7.19,6.08,6.10,regular
+3670,Last Temptation,w414740466,2,Kensington Avenue,-1287.90,-1102.66,0.99997,0.00833,5.48,6.92,6.11,6.10,regular
+3671,Courage My Love,w414740466,2,Kensington Avenue,-1287.85,-1107.88,0.99997,0.00833,4.97,6.88,11.67,6.10,kerb transition
+3672,Sub Rosa Vintage,w414740479,6,Kensington Avenue,-1289.95,-1114.95,0.99996,0.00846,7.91,8.98,6.15,6.10,regular
+3673,Cocktail Emporium,w414728032,8,Kensington Avenue,-1289.00,-1124.01,0.99997,0.00756,8.90,8.04,6.16,6.10,regular
+3661,The Pearl Harbor Gift Shop,w414728021,6,Kensington Avenue,-1287.15,-1135.83,0.99998,0.00639,7.46,6.21,6.17,6.10,regular
+3662,Fika Cafe,w414728021,8,Kensington Avenue,-1288.95,-1144.52,0.99997,0.00733,9.19,8.03,6.17,6.10,regular
+3663,Space Vintage,w414727967,6,Kensington Avenue,-1288.05,-1160.42,0.99998,0.00705,14.00,7.18,6.16,6.10,regular
+3664,Lost Boys Vintage,w414727981,8,Kensington Avenue,-1284.97,-1170.30,0.99997,0.00723,3.99,4.12,6.16,6.10,regular
+3665,Lola,w414727981,10,Kensington Avenue,-1287.39,-1174.99,0.99998,0.00577,4.84,6.56,6.16,6.10,regular
+4126,Butterfly,w414727985,2,Kensington Avenue,-1287.35,-1179.91,0.99997,0.00783,4.29,6.54,6.16,6.10,regular
+3666,CrazyLoko Vintage,w414727985,2,Kensington Avenue,-1287.32,-1184.20,0.99997,0.00783,4.29,6.52,6.17,6.10,regular
+3678,155A Augusta,w804618152,0,Augusta Avenue,-1375.34,-1081.39,-0.99983,-0.01859,4.44,6.59,7.40,7.30,regular
+3679,Tin Sing International Trading,w804618073,0,Augusta Avenue,-1375.23,-1086.77,-0.99976,-0.02199,5.55,6.66,7.40,7.30,regular
+4127,Handlebar,w804618077,0,Augusta Avenue,-1375.11,-1092.69,-0.99980,-0.02023,5.61,6.75,7.40,7.30,regular
+4128,Augusta north bay,w804618090,0,Augusta Avenue,-1374.93,-1101.75,-0.99981,-0.01939,3.95,6.88,7.39,7.30,regular
+4129,Augusta south bay,w804618090,0,Augusta Avenue,-1375.01,-1097.80,-0.99981,-0.01939,3.97,6.82,7.40,7.30,regular
+3069,Fresco's Fish & Chips,w373787074,0,Augusta Avenue,-1374.96,-1203.84,-0.99996,-0.00891,6.03,6.23,7.36,7.30,regular
+3070,Grey Gardens,w373787074,0,Augusta Avenue,-1375.01,-1197.85,-0.99996,-0.00891,5.95,6.21,7.37,7.30,regular
+3071,Knockout Chicken,w203542710,0,Augusta Avenue,-1374.84,-1215.66,-0.99996,-0.00941,7.08,6.27,9.59,7.40,kerb transition
+3859,Rikki Tikki,w203542710,0,Augusta Avenue,-1374.88,-1221.83,-0.99998,-0.00667,5.64,6.20,7.38,7.40,regular
+3106,King's Café,w414728006,0,Augusta Avenue,-1395.08,-1259.68,0.99999,0.00393,9.82,6.92,7.31,7.40,regular
+3107,French Toast,w414727971,2,Augusta Avenue,-1395.05,-1267.62,0.99999,0.00350,5.35,6.95,7.30,7.40,regular
+3108,Greelz,w264538345,2,Augusta Avenue,-1394.66,-1273.45,0.99987,0.01641,5.61,6.60,7.38,7.40,regular
+3858,Gus Tacos,,0,Augusta Avenue,-1378.65,-1264.95,-0.99998,-0.00599,4.65,2.16,7.30,7.40,regular
+3853,Augusta Coffee Bar,w203542710,0,Augusta Avenue,-1374.45,-1268.79,-0.99983,-0.01852,6.66,6.34,7.29,7.40,regular
+4130,Augusta Coffee Bar,w203542710,0,Augusta Avenue,-1374.50,-1275.79,-0.99985,-0.01714,6.68,6.11,7.44,7.40,regular
+4131,Augusta Coffee Bar,w203542710,3,Baldwin Street,-1367.57,-1279.17,0.01748,-0.99985,13.41,3.66,5.45,5.50,regular
+3075,Okay Maguey,w414728015,0,Augusta Avenue,-1377.87,-1295.04,-0.99992,-0.01273,5.14,2.65,7.42,7.20,regular
+4132,I Love Churros,w414728015,1,Baldwin Street,-1376.29,-1291.24,-0.54390,0.83915,3.54,1.79,19.86,5.50,oblique
+4133,Okay Maguey,w414728015,2,Baldwin Street,-1369.89,-1290.10,-0.01985,0.99980,9.25,1.77,5.50,5.50,regular
+3072,Nomnom Fruit,w414728015,1,Baldwin Street,-1364.42,-1291.86,-0.03313,0.99945,11.00,3.64,5.42,5.50,regular
+4134,Segovia Foods,w414727977,3,Augusta Avenue,-1389.44,-1331.04,0.99988,0.01524,4.93,1.70,7.22,7.20,regular
+3846,Dolce Gelato,w414728046,2,Augusta Avenue,-1389.36,-1377.94,0.99998,0.00587,5.20,1.90,7.34,7.40,regular
+4135,Dolce Gelato,w414728046,1,,-1391.65,-1375.05,-0.00441,0.99999,4.21,,,,side or diagonal
+3847,Ozzy's Burgers,w414728046,2,Augusta Avenue,-1389.32,-1385.30,0.99998,0.00587,9.53,1.90,7.35,7.40,regular
+3844,Nina's Brunch Restaurant,w414727993,2,Augusta Avenue,-1393.96,-1393.06,0.99999,0.00436,4.43,6.60,7.36,7.40,regular
+3845,Little Pebbles,w414727978,4,Augusta Avenue,-1393.76,-1400.17,0.99997,0.00736,6.43,6.44,7.37,7.40,regular
+4136,Koi JP Sushi,city:50H_SOUTH_1:36943:281-283,0,Augusta Avenue,-1373.61,-1446.71,-0.99999,-0.00443,4.37,6.08,7.32,7.40,regular
+4137,Milk & Cookies,city:50H_SOUTH_1:36943:281-283,0,Augusta Avenue,-1373.59,-1451.10,-0.99999,-0.00443,4.40,6.10,7.29,7.40,regular
+4138,La Cevichería,city:50H_SOUTH_1:36943:285,0,Augusta Avenue,-1374.11,-1455.92,-0.99917,-0.04078,3.60,5.58,7.27,7.40,regular
+4139,El Pastorcito,city:50H_SOUTH_1:36943:shutter,0,Augusta Avenue,-1377.83,-1457.94,-0.99999,0.00524,7.31,1.85,7.25,7.40,regular
+4140,252 Augusta,w414727988,4,Augusta Avenue,-1394.83,-1429.61,0.99995,0.01040,5.45,7.71,7.40,7.40,regular
+3105,Photo Signature Kensington Market,w414727989,2,Augusta Avenue,-1394.78,-1434.95,0.99997,0.00815,4.55,7.69,7.39,7.40,regular
+4141,Augusta mural entrance,city:50H_SOUTH_1:4230660:garden,0,Augusta Avenue,-1393.27,-1449.34,0.99954,0.03017,11.95,6.29,7.31,7.40,regular
+4142,Augusta kiosk,city:50H_SOUTH_1:3963257,0,Augusta Avenue,-1393.89,-1440.01,0.99942,0.03399,4.09,6.83,7.36,7.40,regular

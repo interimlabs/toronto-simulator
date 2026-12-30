@@ -111,7 +111,11 @@ export const KINGS: Plan = {
 };
 /** Global Cheese, 76 Kensington Avenue: a long case on the left, wheels and sticks of cheese behind it and over it. Nobody eats there. */
 export const CHEESE: Plan = {
-  id: 'global-cheese', dish: DISH.None, wall: [-1281.4, -1266.3, -1281.24, -1277.39], floor: 0.2, door: { at: [2.95, -0.35], steps: 0.3 }, room: [0.25, 5.65, 12.2],
+  // The survey station is 1.10 m along the facade. Keep the entrance,
+  // serving line, counter and cashier in a common local coordinate frame.
+  // A shallow 6 cm sill over the pavement. The foothold bake treats
+  // surfaces within 5 cm of pavement inside a solid outline as paint.
+  id: 'global-cheese', dish: DISH.None, wall: [-1281.5125, -1260.21, -1281.24, -1277.39], floor: 0.21, door: { at: [2.95, -0.35], steps: 0.3 }, room: [-.879, 6.567, 12.2],
   hours: daily(9, 19), rush: [[9, 0.2], [11, 0.6], [13, 0.8], [15, 0.8], [17, 0.7], [19, 0.3]], most: 6,
   line: [[2.55, -3.1], [2.75, -1.6], [2.95, 0.6], [3.8, 0.9], [5.4, 0.9]], from: BOTH(1.9, 3, 46, 11), exit: [[2.7, -3.0], [3.1, -1.5], [3.1, 0.8], [2.2, 2.0]], aisle: [3.2, -3],
   tabs: [], crew: [[0.8, -3.1, -Math.PI / 2, 'serve'], [0.8, -5.6, -Math.PI / 2, 'bench']], counter: [1.5, 1.32, -3.1],
@@ -169,8 +173,8 @@ export const PINT: Plan = {
 /** A rectangle in the measure of a plan as a ring in the world. */
 const about = (p: Plan, u0: number, u1: number, d0: number, d1: number): number[] => { const [x0, z0] = p.wall, a = facing(p.wall), c = Math.cos(a), s = Math.sin(a); return [[u0, d0], [u0, d1], [u1, d1], [u1, d0]].flatMap(([u, e]) => [x0 + u! * c + e! * s, z0 - u! * s + e! * c]); };
 /** Before these fronts the loose things of the street (awnings of the market, cartons, a patio of the city's own) are left out, see world/extras.ts: rings in the world. */
-export const OWN_FRONTS: readonly (readonly number[])[] = downtown([...([[ROL_SAN, 0, 9.2, 0.9], [KINGS, 7.2, 15.3, 1.6], [CHEESE, -0.6, 5.7, 1.6], [BANG_BANG, 0, 6.4, 2.5], [TERRONI, 0, 4.3, 1.2], [BANH_MI, 7, 11.9, 1.8], [GUSTO, -3.2, 7.6, 7.7], [SENATOR, 0, 5.1, 1.6], [PINT, -29, 25, 6.4]] as const).map(([p, u0, u1, d]) => about(p, u0, u1, -1, d)), LOBLAWS_LANE]);
+export const OWN_FRONTS: readonly (readonly number[])[] = downtown([...([[ROL_SAN, 0, 9.2, 0.9], [KINGS, 7.2, 15.3, 1.6], [CHEESE, -1.1, 6.8, 1.6], [BANG_BANG, 0, 6.4, 2.5], [TERRONI, 0, 4.3, 1.2], [BANH_MI, 7, 11.9, 1.8], [GUSTO, -3.2, 7.6, 7.7], [SENATOR, 0, 5.1, 1.6], [PINT, -29, 25, 6.4]] as const).map(([p, u0, u1, d]) => about(p, u0, u1, -1, d)), LOBLAWS_LANE]);
 /** Their houses as a whole: what the city had painted on those walls is gone, see world/prints.ts. */
-export const OWN_HOUSES: readonly (readonly number[])[] = downtown(([[ROL_SAN, -0.5, 10, -30], [KINGS, -0.5, 15.8, -27], [CHEESE, -0.5, 11.6, -30], [BANG_BANG, -0.5, 7, -14], [TERRONI, -0.8, 4.8, -29], [BANH_MI, -0.5, 23.2, -17], [GUSTO, -21.7, 27, -28], [SENATOR, -0.5, 6, -32], [PINT, -31, 37, -45]] as const).map(([p, u0, u1, d]) => about(p, u0, u1, d, 7)));
+export const OWN_HOUSES: readonly (readonly number[])[] = downtown(([[ROL_SAN, -0.5, 10, -30], [KINGS, -0.5, 15.8, -27], [CHEESE, -1.1, 17.18, -24.31], [BANG_BANG, -0.5, 7, -14], [TERRONI, -0.8, 4.8, -29], [BANH_MI, -0.5, 23.2, -17], [GUSTO, -21.7, 27, -28], [SENATOR, -0.5, 6, -32], [PINT, -31, 37, -45]] as const).map(([p, u0, u1, d]) => about(p, u0, u1, d, 7)));
 /** Those places, each with its room in the world. */
 export const EATERIES: readonly Eatery[] = downtown([BADIALI, ...[ROL_SAN, KINGS, CHEESE, BANG_BANG, TERRONI, BANH_MI, GUSTO, SENATOR, PINT].map(eatery)]);
